@@ -408,6 +408,7 @@
   let vipInfo = null;
   let currentPartnerId = null;
   let isAdminChat = false;
+  let referralsList = []; // Список рефералов
 
   function setLang(lang) {
     currentLang = lang;
@@ -450,6 +451,14 @@
     return addr.slice(0, 6) + '...' + addr.slice(-4);
   }
 
+  // Превращает ссылки в тексте в кликабельные
+  function linkify(text) {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    return text.replace(urlRegex, function(url) {
+      return '<a href="' + url + '" target="_blank" style="color: #2196f3; text-decoration: underline;">' + url + '</a>';
+    });
+  }
+
   async function init() {
     if (!window.ethereum) {
       document.getElementById('loading').innerHTML = '<div class="alert error" style="display:block;">MetaMask не найден.</div>';
@@ -474,18 +483,23 @@
 
       signer = await provider.getSigner();
       
-      // РЕГИСТРИРУЕМ КОШЕЛЕК В БД (если его там нет)
+      // Загружаем данные из контракта
+      await loadAllData();
+
+      // РЕГИСТРИРУЕМ КОШЕЛЕК В БД (с сохранением спонсора)
       try {
+        const sponsor = userInfo[1];
         await fetch('https://api.virusmlm.com/api/v1/real/register-wallet', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ walletAddress: userAddress })
+          body: JSON.stringify({ 
+            walletAddress: userAddress, 
+            sponsorWallet: sponsor !== '0x0000000000000000000000000000000000000000' ? sponsor : null 
+          })
         });
       } catch (e) {
         console.warn('Ошибка регистрации кошелька:', e);
       }
-
-      await loadAllData();
 
       document.getElementById('loading').style.display = 'none';
       document.getElementById('content').style.display = 'block';
@@ -512,6 +526,19 @@
     renderAll();
     startPoolTimer();
     checkAdminUnread(); // Проверка непрочитанных от админа
+    loadReferralsFromDB(); // Загружаем рефералов из БД
+  }
+
+  async function loadReferralsFromDB() {
+    try {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/referrals?walletAddress=' + userAddress);
+      const data = await res.json();
+      if (data.success) {
+        referralsList = data.data;
+      }
+    } catch (e) {
+      console.warn('Ошибка загрузки рефералов:', e);
+    }
   }
 
   function renderAll() {
@@ -912,15 +939,27 @@
         </div>`;
       }
 
-      // --- Рефералы (из блокчейна) ---
-      // Поскольку в контракте нет функции для получения списка рефералов, мы временно оставляем заглушку
-      // В будущем можно сделать запрос через события или добавить функцию в контракт
-      html += `<div class="ref-item" style="cursor:default; opacity:0.6;">
-        <div>
-          <div class="ref-virid">Список рефералов</div>
-          <div class="ref-packet">В разработке (нужен запрос к контракту)</div>
-        </div>
-      </div>`;
+      // --- Рефералы (из БД) ---
+      if (referralsList.length > 0) {
+        referralsList.forEach(ref => {
+          html += `<div class="ref-item" id="ref-item-${ref.wallet_address}" onclick="openChatModal('${ref.wallet_address}', '${shorten(ref.wallet_address)}')">
+            <div>
+              <div class="ref-virid">${shorten(ref.wallet_address)}</div>
+              <div class="ref-packet">Реферал</div>
+            </div>
+            <div style="display:flex; align-items:center;">
+              <div style="color:#2196f3;">→</div>
+            </div>
+          </div>`;
+        });
+      } else {
+        html += `<div class="ref-item" style="cursor:default; opacity:0.6;">
+          <div>
+            <div class="ref-virid">Список рефералов</div>
+            <div class="ref-packet">Пока нет рефералов</div>
+          </div>
+        </div>`;
+      }
 
       body.innerHTML = html;
 
@@ -972,7 +1011,7 @@
           const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           return `
             <div class="msg-bubble admin">
-              ${escapeHtml(msg.text)}
+              ${linkify(msg.text)}
               <span class="msg-time">${time}</span>
             </div>
           `;
