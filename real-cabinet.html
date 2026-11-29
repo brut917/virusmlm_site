@@ -911,6 +911,16 @@
       const adminUnreadData = await adminUnreadRes.json();
       const adminUnread = adminUnreadData.data?.unreadCount || 0;
 
+      // Проверяем непрочитанные от участников (детально)
+      const userUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/unread?walletAddress=' + userAddress);
+      const userUnreadData = await userUnreadRes.json();
+      const userUnreadMap = new Map();
+      if (userUnreadData.success && userUnreadData.data.details) {
+        userUnreadData.data.details.forEach(item => {
+          userUnreadMap.set(item.sender_wallet.toLowerCase(), item.count);
+        });
+      }
+
       let html = `<div class="welcome-msg">Здесь вы можете писать своим партнёрам по команде и спонсору.</div>`;
 
       // --- Блок Администрации ---
@@ -928,12 +938,14 @@
       // --- Спонсор (из блокчейна) ---
       const sponsor = userInfo[1];
       if (sponsor && sponsor !== '0x0000000000000000000000000000000000000000') {
+        const sponsorUnread = userUnreadMap.get(sponsor.toLowerCase()) || 0;
         html += `<div class="ref-item" id="ref-item-sponsor" onclick="openChatModal('${sponsor}', '${shorten(sponsor)}')">
           <div>
             <div class="ref-virid">${shorten(sponsor)}</div>
             <div class="ref-packet">Спонсор</div>
           </div>
           <div style="display:flex; align-items:center;">
+            <div class="ref-unread-dot" style="margin-right: 10px; display:${sponsorUnread > 0 ? 'block' : 'none'};"></div>
             <div style="color:#2196f3;">→</div>
           </div>
         </div>`;
@@ -942,12 +954,14 @@
       // --- Рефералы (из БД) ---
       if (referralsList.length > 0) {
         referralsList.forEach(ref => {
+          const refUnread = userUnreadMap.get(ref.wallet_address.toLowerCase()) || 0;
           html += `<div class="ref-item" id="ref-item-${ref.wallet_address}" onclick="openChatModal('${ref.wallet_address}', '${shorten(ref.wallet_address)}')">
             <div>
               <div class="ref-virid">${shorten(ref.wallet_address)}</div>
               <div class="ref-packet">Реферал</div>
             </div>
             <div style="display:flex; align-items:center;">
+              <div class="ref-unread-dot" style="margin-right: 10px; display:${refUnread > 0 ? 'block' : 'none'};"></div>
               <div style="color:#2196f3;">→</div>
             </div>
           </div>`;
@@ -1121,11 +1135,24 @@
   // Проверка непрочитанных от админа (для красной точки)
   async function checkAdminUnread() {
     try {
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
-      const data = await res.json();
-      if (data.success && data.data.unreadCount > 0) {
-        const btn = document.querySelector('button[onclick="openReferralList()"]');
-        if (btn && !btn.querySelector('.badge')) {
+      // Проверяем непрочитанные от админа
+      const adminRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
+      const adminData = await adminRes.json();
+      
+      // Проверяем непрочитанные от участников (общее количество)
+      const userRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/unread?walletAddress=' + userAddress);
+      const userData = await userRes.json();
+      
+      const totalUnread = (adminData.data?.unreadCount || 0) + (userData.data?.totalUnread || 0);
+      
+      const btn = document.querySelector('button[onclick="openReferralList()"]');
+      if (btn) {
+        // Удаляем старую точку, если есть
+        const oldDot = btn.querySelector('.ref-unread-dot');
+        if (oldDot) oldDot.remove();
+        
+        // Добавляем новую, если есть непрочитанные
+        if (totalUnread > 0) {
           const dot = document.createElement('span');
           dot.className = 'ref-unread-dot';
           dot.style.position = 'absolute';
