@@ -143,14 +143,12 @@
   .vip-step input:focus, .vip-step select:focus, .vip-step textarea:focus { border-color: #2196f3; }
   .vip-status { font-size: 13px; color: #6b7280; padding: 8px 0; }
 
-  /* Стили для чата (из cabinet.html) */
+  /* Стили для чата */
   .modal-input-row { display: flex; gap: 8px; flex-wrap: wrap; box-sizing: border-box; }
   .modal-input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 20px; font-size: 14px; outline: none; box-sizing: border-box; }
   .modal-input:focus { border-color: #2196f3; }
   .modal-send { flex: 0 0 auto; background: #2196f3; color: #fff; border: none; border-radius: 20px; padding: 10px 20px; font-weight: 700; cursor: pointer; font-size: 14px; box-sizing: border-box; }
   .modal-send:hover { background: #1976d2; }
-  .modal-broadcast { background: #4b5563; color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: 700; cursor: pointer; font-size: 13px; text-transform: uppercase; }
-  .modal-broadcast:hover { background: #374151; }
   .msg-bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
   .msg-bubble.my { align-self: flex-end; background: #2196f3; color: #fff; border-bottom-right-radius: 2px; }
   .msg-bubble.their { align-self: flex-start; background: #ffffff; color: #1a1a1a; border-bottom-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
@@ -475,6 +473,18 @@
       }
 
       signer = await provider.getSigner();
+      
+      // РЕГИСТРИРУЕМ КОШЕЛЕК В БД (если его там нет)
+      try {
+        await fetch('https://api.virusmlm.com/api/v1/real/register-wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ walletAddress: userAddress })
+        });
+      } catch (e) {
+        console.warn('Ошибка регистрации кошелька:', e);
+      }
+
       await loadAllData();
 
       document.getElementById('loading').style.display = 'none';
@@ -884,7 +894,7 @@
       const refs = refsData.data.items;
 
       // Проверяем непрочитанные от админа
-      const adminUnreadRes = await fetch('https://api.virusmlm.com/api/v1/messages/admin/unread-count', {
+      const adminUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress, {
         headers: { 'Authorization': 'Bearer ' + token }
       });
       const adminUnreadData = await adminUnreadRes.json();
@@ -970,7 +980,7 @@
 
     try {
       const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/messages/admin/messages', {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin?walletAddress=' + userAddress, {
         headers: { 'Authorization': 'Bearer ' + token }
       });
       const data = await res.json();
@@ -992,9 +1002,13 @@
       }
 
       // Помечаем как прочитанные
-      await fetch('https://api.virusmlm.com/api/v1/messages/admin/mark-read', {
+      await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/mark-read', {
         method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + token }
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ walletAddress: userAddress })
       });
       
       // Скрываем красную точку
@@ -1099,7 +1113,7 @@
     try {
       const token = localStorage.getItem('virusmlm_token');
       if (!token) return;
-      const res = await fetch('https://api.virusmlm.com/api/v1/messages/admin/unread-count', {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress, {
         headers: { 'Authorization': 'Bearer ' + token }
       });
       const data = await res.json();
