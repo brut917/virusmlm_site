@@ -879,24 +879,8 @@
     body.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
 
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      // Получаем данные о спонсоре и рефералах
-      const meRes = await fetch('https://api.virusmlm.com/api/v1/user/me', {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      const meData = await meRes.json();
-      const me = meData.data;
-
-      const refsRes = await fetch('https://api.virusmlm.com/api/v1/user/referrals', {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      const refsData = await refsRes.json();
-      const refs = refsData.data.items;
-
       // Проверяем непрочитанные от админа
-      const adminUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress, {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
+      const adminUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
       const adminUnreadData = await adminUnreadRes.json();
       const adminUnread = adminUnreadData.data?.unreadCount || 0;
 
@@ -914,11 +898,12 @@
         </div>
       </div>`;
 
-      // --- Спонсор ---
-      if (me.referrerVirId) {
-        html += `<div class="ref-item" id="ref-item-sponsor" onclick="openChatModal(${me.referrerId}, '${me.referrerVirId}')">
+      // --- Спонсор (из блокчейна) ---
+      const sponsor = userInfo[1];
+      if (sponsor && sponsor !== '0x0000000000000000000000000000000000000000') {
+        html += `<div class="ref-item" id="ref-item-sponsor" onclick="openChatModal('${sponsor}', '${shorten(sponsor)}')">
           <div>
-            <div class="ref-virid">${me.referrerVirId}</div>
+            <div class="ref-virid">${shorten(sponsor)}</div>
             <div class="ref-packet">Спонсор</div>
           </div>
           <div style="display:flex; align-items:center;">
@@ -927,18 +912,15 @@
         </div>`;
       }
 
-      // --- Рефералы ---
-      refs.forEach(ref => {
-        html += `<div class="ref-item" id="ref-item-${ref.userId}" onclick="openChatModal(${ref.userId}, '${ref.virId}')">
-          <div>
-            <div class="ref-virid">${ref.virId}</div>
-            <div class="ref-packet">Реферал (пакет ${ref.currentPacket})</div>
-          </div>
-          <div style="display:flex; align-items:center;">
-            <div style="color:#2196f3;">→</div>
-          </div>
-        </div>`;
-      });
+      // --- Рефералы (из блокчейна) ---
+      // Поскольку в контракте нет функции для получения списка рефералов, мы временно оставляем заглушку
+      // В будущем можно сделать запрос через события или добавить функцию в контракт
+      html += `<div class="ref-item" style="cursor:default; opacity:0.6;">
+        <div>
+          <div class="ref-virid">Список рефералов</div>
+          <div class="ref-packet">В разработке (нужен запрос к контракту)</div>
+        </div>
+      </div>`;
 
       body.innerHTML = html;
 
@@ -948,11 +930,11 @@
   }
 
   // Открытие чата с участником
-  function openChatModal(partnerId, partnerName) {
-    if (!partnerId) return alert('Нет спонсора');
+  function openChatModal(partnerWallet, partnerName) {
+    if (!partnerWallet) return alert('Нет спонсора');
     
     isAdminChat = false;
-    currentPartnerId = partnerId;
+    currentPartnerId = partnerWallet;
     
     document.getElementById('ref-list-modal').classList.remove('active');
     document.getElementById('chat-title').textContent = 'Чат с ' + partnerName;
@@ -962,7 +944,7 @@
     // Показываем поле ввода
     document.getElementById('chat-input-row').style.display = 'flex';
     
-    loadChatHistory(partnerId);
+    loadChatHistory(partnerWallet);
   }
 
   // Открытие чата с Администрацией (только чтение)
@@ -979,10 +961,7 @@
     document.getElementById('chat-input-row').style.display = 'none';
 
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin?walletAddress=' + userAddress, {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin?walletAddress=' + userAddress);
       const data = await res.json();
       
       const body = document.getElementById('chat-body');
@@ -1004,10 +983,7 @@
       // Помечаем как прочитанные
       await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/mark-read', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress })
       });
       
@@ -1020,13 +996,10 @@
     }
   }
 
-  // Загрузка истории обычного чата
-  async function loadChatHistory(partnerId) {
+  // Загрузка истории обычного чата (между участниками)
+  async function loadChatHistory(partnerWallet) {
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/messages/chat/' + partnerId, {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/chat/' + partnerWallet + '?myWallet=' + userAddress);
       const data = await res.json();
       
       const body = document.getElementById('chat-body');
@@ -1035,9 +1008,8 @@
         return;
       }
 
-      const myId = getMyIdFromToken();
       body.innerHTML = data.data.map(msg => {
-        const isMine = Number(msg.sender_id) === Number(myId);
+        const isMine = msg.sender_wallet.toLowerCase() === userAddress.toLowerCase();
         const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         return `
           <div class="msg-bubble ${isMine ? 'my' : 'their'}">
@@ -1048,12 +1020,20 @@
       }).join('');
 
       body.scrollTop = body.scrollHeight;
+
+      // Помечаем как прочитанные
+      await fetch('https://api.virusmlm.com/api/v1/real/messages/mark-read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ walletAddress: userAddress, senderWallet: partnerWallet })
+      });
+
     } catch (e) {
       document.getElementById('chat-body').innerHTML = '<div style="color:red;text-align:center;padding:20px;">Ошибка загрузки</div>';
     }
   }
 
-  // Отправка сообщения
+  // Отправка сообщения (участник -> участник)
   async function sendChatMessage() {
     if (isAdminChat) return;
     const input = document.getElementById('chat-input');
@@ -1064,14 +1044,14 @@
     input.disabled = true;
 
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/messages/send', {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/send', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ receiverId: currentPartnerId, text })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          senderWallet: userAddress, 
+          receiverWallet: currentPartnerId, 
+          text 
+        })
       });
       const data = await res.json();
       if (data.success) {
@@ -1099,23 +1079,10 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function getMyIdFromToken() {
-    const token = localStorage.getItem('virusmlm_token');
-    if (!token) return null;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.userId;
-    } catch { return null; }
-  }
-
   // Проверка непрочитанных от админа (для красной точки)
   async function checkAdminUnread() {
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      if (!token) return;
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress, {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
       const data = await res.json();
       if (data.success && data.data.unreadCount > 0) {
         const btn = document.querySelector('button[onclick="openReferralList()"]');
