@@ -525,7 +525,7 @@
 
     renderAll();
     startPoolTimer();
-    checkAdminUnread(); // Проверка непрочитанных от админа
+    checkAdminUnread(); // Проверка непрочитанных
     loadReferralsFromDB(); // Загружаем рефералов из БД
   }
 
@@ -1044,6 +1044,9 @@
       const dot = document.getElementById('admin-unread-dot');
       if (dot) dot.style.display = 'none';
 
+      // Обновляем общую точку на кнопке
+      checkAdminUnread();
+
     } catch (e) {
       document.getElementById('chat-body').innerHTML = '<div style="color:red;text-align:center;padding:20px;">Ошибка загрузки</div>';
     }
@@ -1080,6 +1083,9 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress, senderWallet: partnerWallet })
       });
+
+      // Обновляем общую точку на кнопке
+      checkAdminUnread();
 
     } catch (e) {
       document.getElementById('chat-body').innerHTML = '<div style="color:red;text-align:center;padding:20px;">Ошибка загрузки</div>';
@@ -1132,7 +1138,7 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // Проверка непрочитанных от админа (для красной точки)
+  // Проверка непрочитанных (общая для кнопки)
   async function checkAdminUnread() {
     try {
       // Проверяем непрочитанные от админа
