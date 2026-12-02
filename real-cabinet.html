@@ -421,7 +421,7 @@
   let vipInfo = null;
   let currentPartnerId = null;
   let isAdminChat = false;
-  let referralsList = []; // Список рефералов
+  let referralsList = [];
 
   function setLang(lang) {
     currentLang = lang;
@@ -464,7 +464,6 @@
     return addr.slice(0, 6) + '...' + addr.slice(-4);
   }
 
-  // Превращает ссылки в тексте в кликабельные
   function linkify(text) {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     return text.replace(urlRegex, function(url) {
@@ -496,10 +495,8 @@
 
       signer = await provider.getSigner();
       
-      // Загружаем данные из контракта
       await loadAllData();
 
-      // РЕГИСТРИРУЕМ КОШЕЛЕК В БД (с сохранением спонсора)
       try {
         const sponsor = userInfo[1];
         await fetch('https://api.virusmlm.com/api/v1/real/register-wallet', {
@@ -538,8 +535,8 @@
 
     renderAll();
     startPoolTimer();
-    checkAdminUnread(); // Проверка непрочитанных
-    loadReferralsFromDB(); // Загружаем рефералов из БД
+    checkAdminUnread();
+    loadReferralsFromDB();
   }
 
   async function loadReferralsFromDB() {
@@ -804,7 +801,7 @@
         html += '<div class="vip-step">';
         html += '<div class="vip-step-title">1. Anti-Sybil верификация</div>';
         html += '<p class="vip-status">Отправьте фото с паспортом и кодовым словом на проверку.</p>';
-        html += '<input type="text" id="sybil-proof" placeholder="Ссылка на фото">';
+        html += '<input type="file" id="sybil-file" accept="image/*" style="margin-bottom:8px;">';
         html += '<button class="btn btn-blue" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitSybil()">Отправить на проверку</button>';
         html += '</div>';
       }
@@ -848,25 +845,40 @@
   }
 
   async function submitSybil() {
-    const proofUrl = document.getElementById('sybil-proof').value.trim();
-    if (!proofUrl) return alert('Введите ссылку на фото');
+    const fileInput = document.getElementById('sybil-file');
+    if (!fileInput.files || fileInput.files.length === 0) {
+      return alert('Выберите файл');
+    }
+
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
 
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/vip/verify-sybil', {
+      // 1. Загружаем файл
+      const uploadRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ proofUrl })
+        body: formData
       });
-      const data = await res.json();
-      if (data.success) {
+      const uploadData = await uploadRes.json();
+      
+      if (!uploadData.success) {
+        return alert('Ошибка загрузки: ' + (uploadData.error?.message || 'Unknown'));
+      }
+
+      // 2. Отправляем на верификацию
+      const verifyRes = await fetch('https://api.virusmlm.com/api/v1/real/verify-sybil', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ walletAddress: userAddress, proofUrl: uploadData.data.url })
+      });
+      const verifyData = await verifyRes.json();
+
+      if (verifyData.success) {
         alert('✅ Отправлено на проверку админу');
         loadVipModal();
       } else {
-        alert('Ошибка: ' + (data.error?.message || 'Unknown'));
+        alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
       }
     } catch (e) {
       alert('Ошибка: ' + e.message);
@@ -880,13 +892,9 @@
     if (!proofUrl) return alert('Введите ссылку на доказательство');
 
     try {
-      const token = localStorage.getItem('virusmlm_token');
-      const res = await fetch('https://api.virusmlm.com/api/v1/vip/request', {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress, starLevel, proofUrl })
       });
       const data = await res.json();
@@ -919,12 +927,10 @@
     body.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
 
     try {
-      // Проверяем непрочитанные от админа
       const adminUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
       const adminUnreadData = await adminUnreadRes.json();
       const adminUnread = adminUnreadData.data?.unreadCount || 0;
 
-      // Проверяем непрочитанные от участников (детально)
       const userUnreadRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/unread?walletAddress=' + userAddress);
       const userUnreadData = await userUnreadRes.json();
       const userUnreadMap = new Map();
@@ -936,7 +942,6 @@
 
       let html = `<div class="welcome-msg">Здесь вы можете писать своим партнёрам по команде и спонсору.</div>`;
 
-      // --- Блок Администрации ---
       html += `<div class="ref-item" id="ref-item-admin" onclick="openAdminChatModal()">
         <div>
           <div class="ref-virid" style="color: #b28704;">Администрация</div>
@@ -948,7 +953,6 @@
         </div>
       </div>`;
 
-      // --- Спонсор (из блокчейна) ---
       const sponsor = userInfo[1];
       if (sponsor && sponsor !== '0x0000000000000000000000000000000000000000') {
         const sponsorUnread = userUnreadMap.get(sponsor.toLowerCase()) || 0;
@@ -964,7 +968,6 @@
         </div>`;
       }
 
-      // --- Рефералы (из БД) ---
       if (referralsList.length > 0) {
         referralsList.forEach(ref => {
           const refUnread = userUnreadMap.get(ref.wallet_address.toLowerCase()) || 0;
@@ -995,7 +998,6 @@
     }
   }
 
-  // Открытие чата с участником
   function openChatModal(partnerWallet, partnerName) {
     if (!partnerWallet) return alert('Нет спонсора');
     
@@ -1007,13 +1009,11 @@
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
-    // Показываем поле ввода
     document.getElementById('chat-input-row').style.display = 'flex';
     
     loadChatHistory(partnerWallet);
   }
 
-  // Открытие чата с Администрацией (только чтение)
   async function openAdminChatModal() {
     isAdminChat = true;
     currentPartnerId = 'admin';
@@ -1023,7 +1023,6 @@
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
-    // Скрываем поле ввода
     document.getElementById('chat-input-row').style.display = 'none';
 
     try {
@@ -1046,18 +1045,15 @@
         body.scrollTop = body.scrollHeight;
       }
 
-      // Помечаем как прочитанные
       await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/mark-read', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress })
       });
       
-      // Скрываем красную точку
       const dot = document.getElementById('admin-unread-dot');
       if (dot) dot.style.display = 'none';
 
-      // Обновляем общую точку на кнопке
       checkAdminUnread();
 
     } catch (e) {
@@ -1065,7 +1061,6 @@
     }
   }
 
-  // Загрузка истории обычного чата (между участниками)
   async function loadChatHistory(partnerWallet) {
     try {
       const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/chat/' + partnerWallet + '?myWallet=' + userAddress);
@@ -1090,14 +1085,12 @@
 
       body.scrollTop = body.scrollHeight;
 
-      // Помечаем как прочитанные
       await fetch('https://api.virusmlm.com/api/v1/real/messages/mark-read', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress, senderWallet: partnerWallet })
       });
 
-      // Обновляем общую точку на кнопке
       checkAdminUnread();
 
     } catch (e) {
@@ -1105,7 +1098,6 @@
     }
   }
 
-  // Отправка сообщения (участник -> участник)
   async function sendChatMessage() {
     if (isAdminChat) return;
     const input = document.getElementById('chat-input');
@@ -1143,7 +1135,7 @@
     document.getElementById('chat-modal').classList.remove('active');
     isAdminChat = false;
     currentPartnerId = null;
-    checkAdminUnread(); // Обновляем точку
+    checkAdminUnread();
   }
 
   function escapeHtml(str) {
@@ -1151,14 +1143,11 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // Проверка непрочитанных (общая для кнопки)
   async function checkAdminUnread() {
     try {
-      // Проверяем непрочитанные от админа
       const adminRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin/unread?walletAddress=' + userAddress);
       const adminData = await adminRes.json();
       
-      // Проверяем непрочитанные от участников (общее количество)
       const userRes = await fetch('https://api.virusmlm.com/api/v1/real/messages/unread?walletAddress=' + userAddress);
       const userData = await userRes.json();
       
@@ -1166,11 +1155,9 @@
       
       const btn = document.querySelector('button[onclick="openReferralList()"]');
       if (btn) {
-        // Удаляем старую точку, если есть
         const oldDot = btn.querySelector('.ref-unread-dot');
         if (oldDot) oldDot.remove();
         
-        // Добавляем новую, если есть непрочитанные
         if (totalUnread > 0) {
           const dot = document.createElement('span');
           dot.className = 'ref-unread-dot';
