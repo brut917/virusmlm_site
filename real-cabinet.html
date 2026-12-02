@@ -143,6 +143,12 @@
   .vip-step input:focus, .vip-step select:focus, .vip-step textarea:focus { border-color: #2196f3; }
   .vip-status { font-size: 13px; color: #6b7280; padding: 8px 0; }
 
+  .task-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  .task-item:last-child { border-bottom: none; }
+  .task-label { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .task-input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; outline: none; }
+  .task-input:focus { border-color: #2196f3; }
+
   /* Стили для чата */
   .modal-input-row { display: flex; gap: 8px; flex-wrap: wrap; box-sizing: border-box; }
   .modal-input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 20px; font-size: 14px; outline: none; box-sizing: border-box; }
@@ -820,17 +826,16 @@
           html += '<p class="vip-status">❌ Нужен пакет 50 USDT (минимум)</p>';
         } else {
           html += '<label style="font-size:12px;font-weight:600;color:#6b7280;">Уровень VIP (доступно: 1-' + maxLevel + ')</label>';
-          html += '<select id="vip-level-select" style="margin-top:6px;margin-bottom:10px;">';
+          html += '<select id="vip-level-select" style="margin-top:6px;margin-bottom:10px;" onchange="loadTasksForLevel()">';
           const percents = ['21%', '33%', '15%', '12%', '9%'];
           for (let i = 1; i <= maxLevel; i++) {
             html += '<option value="' + i + '">' + i + ' ★ (' + percents[i - 1] + ')</option>';
           }
           html += '</select>';
 
-          html += '<label style="font-size:12px;font-weight:600;color:#6b7280;">Задание</label>';
-          html += '<p class="vip-status">Пройдите задания и приложите доказательство (ссылка).</p>';
-          html += '<input type="text" id="vip-proof" placeholder="Ссылка на скриншот/пост">';
-          html += '<button class="btn btn-orange" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitVip()">Запросить VIP</button>';
+          html += '<div id="tasks-container" style="margin-top:12px;">';
+          html += '<p class="vip-status">Загрузка заданий...</p>';
+          html += '</div>';
         }
 
         html += '</div>';
@@ -838,9 +843,98 @@
 
       body.innerHTML = html;
 
+      if (document.getElementById('vip-level-select')) {
+        loadTasksForLevel();
+      }
+
     } catch (e) {
       console.error(e);
       body.innerHTML = '<div class="alert error" style="display:block;">Ошибка: ' + (e.message || e) + '</div>';
+    }
+  }
+
+  async function loadTasksForLevel() {
+    const container = document.getElementById('tasks-container');
+    if (!container) return;
+    const select = document.getElementById('vip-level-select');
+    if (!select) return;
+
+    const starLevel = parseInt(select.value);
+    container.innerHTML = '<p class="vip-status">Загрузка заданий...</p>';
+
+    try {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel);
+      const data = await res.json();
+
+      if (!data.success || data.data.length === 0) {
+        container.innerHTML = '<p class="vip-status">Нет активных заданий для этого уровня</p>';
+        return;
+      }
+
+      let html = '<div class="task-item"><div style="font-weight:700; margin-bottom:8px;">Задания для ' + starLevel + ' ★:</div></div>';
+      
+      data.data.forEach(task => {
+        html += '<div class="task-item">';
+        html += '<div class="task-label">' + task.title_ru + '</div>';
+        if (task.description_ru) {
+          html += '<div style="font-size:12px; color:#6b7280; margin-bottom:4px;">' + task.description_ru + '</div>';
+        }
+        html += '<input type="text" class="task-input" id="task-' + task.id + '" placeholder="Ссылка на доказательство">';
+        html += '</div>';
+      });
+
+      html += '<button class="btn btn-orange" style="margin-top:12px;padding:10px;font-size:13px;" onclick="submitVipWithTasks()">Запросить VIP</button>';
+
+      container.innerHTML = html;
+
+    } catch (e) {
+      container.innerHTML = '<p class="vip-status" style="color:red;">Ошибка загрузки заданий</p>';
+    }
+  }
+
+  async function submitVipWithTasks() {
+    const select = document.getElementById('vip-level-select');
+    if (!select) return;
+    const starLevel = parseInt(select.value);
+
+    const inputs = document.querySelectorAll('.task-input');
+    const proofs = [];
+    let hasEmpty = false;
+
+    inputs.forEach(input => {
+      if (!input.value.trim()) {
+        hasEmpty = true;
+      }
+      proofs.push({
+        taskId: input.id.replace('task-', ''),
+        proof: input.value.trim()
+      });
+    });
+
+    if (hasEmpty) {
+      return alert('Заполните все задания (или оставьте пустым, если не выполнено)');
+    }
+
+    try {
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          walletAddress: userAddress, 
+          starLevel, 
+          proofUrl: JSON.stringify(proofs)
+        })
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        alert('✅ Заявка на VIP отправлена');
+        closeVipModal();
+      } else {
+        alert('Ошибка: ' + (data.error?.message || 'Unknown'));
+      }
+    } catch (e) {
+      alert('Ошибка: ' + e.message);
     }
   }
 
@@ -855,7 +949,6 @@
     formData.append('file', file);
 
     try {
-      // 1. Загружаем файл
       const uploadRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
         method: 'POST',
         body: formData
@@ -866,7 +959,6 @@
         return alert('Ошибка загрузки: ' + (uploadData.error?.message || 'Unknown'));
       }
 
-      // 2. Отправляем на верификацию
       const verifyRes = await fetch('https://api.virusmlm.com/api/v1/real/verify-sybil', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -879,30 +971,6 @@
         loadVipModal();
       } else {
         alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
-      }
-    } catch (e) {
-      alert('Ошибка: ' + e.message);
-    }
-  }
-
-  async function submitVip() {
-    const starLevel = parseInt(document.getElementById('vip-level-select').value);
-    const proofUrl = document.getElementById('vip-proof').value.trim();
-
-    if (!proofUrl) return alert('Введите ссылку на доказательство');
-
-    try {
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ walletAddress: userAddress, starLevel, proofUrl })
-      });
-      const data = await res.json();
-      if (data.success) {
-        alert('✅ Заявка на VIP отправлена');
-        loadVipModal();
-      } else {
-        alert('Ошибка: ' + (data.error?.message || 'Unknown'));
       }
     } catch (e) {
       alert('Ошибка: ' + e.message);
