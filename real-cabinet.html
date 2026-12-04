@@ -175,9 +175,7 @@
 
   <div class="header">
     <div class="header-left">
-      <button class="header-btn virtual" onclick="window.location.href='cabinet.html'">
-        ← Виртуальный
-      </button>
+      <button class="header-btn virtual" onclick="window.location.href='cabinet.html'" id="btn-virtual">← Виртуальный</button>
     </div>
     <div class="header-center">
       <div class="logo">
@@ -205,7 +203,7 @@
 
   <div id="loading" class="loading">
     <div class="spinner"></div>
-    <div style="margin-top:12px;">Загрузка данных...</div>
+    <div style="margin-top:12px;" id="lbl-loading">Загрузка данных...</div>
   </div>
 
   <div id="content" style="display:none;">
@@ -219,21 +217,21 @@
         <div class="vip-duration" id="vip-duration">—</div>
       </div>
       <div class="wallet-block">
-        <div class="wallet-label">User ID</div>
+        <div class="wallet-label" id="lbl-user-id">User ID</div>
         <div class="wallet-value" id="user-address">—</div>
-        <div class="pool-share-label">VIP на уровне</div>
+        <div class="pool-share-label" id="lbl-vip-on-level">VIP на уровне</div>
         <div class="pool-share-value" id="vip-on-level">—</div>
       </div>
     </div>
 
     <!-- БЛОК 2: Спонсор -->
     <div class="card">
-      <div class="card-title">Мой спонсор</div>
+      <div class="card-title" id="lbl-sponsor">Мой спонсор</div>
       <div class="sponsor-block">
         <div class="sponsor-info">
           <div class="sponsor-virid" id="sponsor-address">—</div>
         </div>
-        <button class="btn btn-blue" style="width:auto;padding:8px 14px;font-size:12px;" onclick="openReferralList()">Написать</button>
+        <button class="btn btn-blue" style="width:auto;padding:8px 14px;font-size:12px;" id="btn-write" onclick="openReferralList()">Написать</button>
       </div>
     </div>
 
@@ -250,17 +248,13 @@
 
     <!-- БЛОК 4: Активация + VIP -->
     <div class="action-buttons">
-      <button class="btn btn-green" id="btn-activate" onclick="handleActivate()">
-        АКТИВИРОВАТЬ ПАКЕТ
-      </button>
-      <button class="btn btn-orange" id="btn-vip" onclick="openVipModal()">
-        ЗАПРОСИТЬ VIP
-      </button>
+      <button class="btn btn-green" id="btn-activate" onclick="handleActivate()">АКТИВИРОВАТЬ ПАКЕТ</button>
+      <button class="btn btn-orange" id="btn-vip" onclick="openVipModal()">ЗАПРОСИТЬ VIP</button>
     </div>
 
     <!-- БЛОК 5: Заполнение команды -->
     <div class="card">
-      <div class="card-title">Заполнение команды</div>
+      <div class="card-title" id="lbl-matrix-fill">Заполнение команды</div>
       <div class="matrix-bar">
         <div class="matrix-fill" id="matrix-fill" style="width: 0%;"></div>
       </div>
@@ -272,28 +266,28 @@
 
     <!-- БЛОК 6: Баланс пула -->
     <div class="pool-card">
-      <div class="pool-title">БАЛАНС ПУЛА</div>
+      <div class="pool-title" id="lbl-pool-title">БАЛАНС ПУЛА</div>
       <div class="pool-amount" id="pool-amount">$0.00</div>
-      <div class="pool-sub">До следующего распределения</div>
+      <div class="pool-sub" id="lbl-pool-sub">До следующего распределения</div>
       <div class="timer">
-        <div class="timer-box"><div class="timer-val" id="timer-h">00</div><div class="timer-lbl">час</div></div>
-        <div class="timer-box"><div class="timer-val" id="timer-m">00</div><div class="timer-lbl">мин</div></div>
-        <div class="timer-box"><div class="timer-val" id="timer-s">00</div><div class="timer-lbl">сек</div></div>
+        <div class="timer-box"><div class="timer-val" id="timer-h">00</div><div class="timer-lbl" id="lbl-h">час</div></div>
+        <div class="timer-box"><div class="timer-val" id="timer-m">00</div><div class="timer-lbl" id="lbl-m">мин</div></div>
+        <div class="timer-box"><div class="timer-val" id="timer-s">00</div><div class="timer-lbl" id="lbl-s">сек</div></div>
       </div>
     </div>
 
     <!-- БЛОК 7: Балансы -->
     <div class="card">
       <div class="balance-row thick">
-        <span class="balance-label">Всего за приглашения</span>
+        <span class="balance-label" id="lbl-bal-referral">Всего за приглашения</span>
         <span class="balance-value" id="bal-referral">$0.00</span>
       </div>
       <div class="balance-row thick">
-        <span class="balance-label">Бонус за команду</span>
+        <span class="balance-label" id="lbl-bal-matrix">Бонус за команду</span>
         <span class="balance-value" id="bal-matrix">$0.00</span>
       </div>
       <div class="balance-row">
-        <span class="balance-label">Бонус активности</span>
+        <span class="balance-label" id="lbl-bal-pool">Бонус активности</span>
         <span class="balance-value" id="bal-pool">$0.00</span>
       </div>
     </div>
@@ -303,38 +297,38 @@
       <div class="withdraw-strip">
         <div class="withdraw-strip-left">
           <div class="withdraw-icon">₮</div>
-          <div class="withdraw-text">Доступно к выводу: <b id="withdraw-total">$0.00</b></div>
+          <div class="withdraw-text"><span id="lbl-bal-withdraw">Доступно к выводу:</span> <b id="withdraw-total">$0.00</b></div>
         </div>
         <button class="withdraw-btn" id="btn-withdraw" onclick="handleClaimAll()">ВЫВОД</button>
       </div>
       <div class="withdraw-detail">
         <div class="split-item">
           <div class="val" id="split-wallet">50%</div>
-          <div class="lbl">На кошелёк</div>
+          <div class="lbl" id="lbl-to-wallet">На кошелёк</div>
         </div>
         <div class="split-item">
           <div class="val" id="split-market">50%</div>
-          <div class="lbl">В маркетинг</div>
+          <div class="lbl" id="lbl-to-market">В маркетинг</div>
         </div>
       </div>
     </div>
 
     <!-- БЛОК 10: ИИ-рекрутер -->
     <div class="card">
-      <div class="card-title">ИИ-рекрутер</div>
-      <div style="text-align:center;padding:20px 0;color:#9ca3af;font-size:13px;">
+      <div class="card-title" id="lbl-ai-recruiter">ИИ-рекрутер</div>
+      <div style="text-align:center;padding:20px 0;color:#9ca3af;font-size:13px;" id="lbl-ai-soon">
         🤖 Скоро — интеллектуальный помощник для рекрутинга
       </div>
     </div>
 
     <!-- БЛОК 11: Продукты (2х2) -->
     <div class="card">
-      <div class="card-title">Продукты и сервисы</div>
+      <div class="card-title" id="lbl-products">Продукты и сервисы</div>
       <div class="products-grid">
-        <div class="product-card"><div class="product-icon">🔍</div><div class="product-name">Аудит кошелька</div></div>
-        <div class="product-card"><div class="product-icon">🎮</div><div class="product-name">Игры</div></div>
-        <div class="product-card"><div class="product-icon">💰</div><div class="product-name">Обменник</div></div>
-        <div class="product-card"><div class="product-icon">📊</div><div class="product-name">Налоги</div></div>
+        <div class="product-card"><div class="product-icon">🔍</div><div class="product-name" id="prod-1">Аудит кошелька</div></div>
+        <div class="product-card"><div class="product-icon">🎮</div><div class="product-name" id="prod-3">Игры</div></div>
+        <div class="product-card"><div class="product-icon">💰</div><div class="product-name" id="prod-4">Обменник</div></div>
+        <div class="product-card"><div class="product-icon">📊</div><div class="product-name" id="prod-5">Налоги</div></div>
       </div>
     </div>
 
@@ -348,7 +342,7 @@
 <div class="modal-overlay" id="ref-list-modal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">Выберите чат</div>
+      <div class="modal-title" id="lbl-choose-chat">Выберите чат</div>
       <button class="modal-close" onclick="closeRefList()">×</button>
     </div>
     <div class="modal-body" id="ref-list-body">
@@ -380,7 +374,7 @@
 <div class="modal-overlay" id="vip-modal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">Запрос VIP</div>
+      <div class="modal-title" id="lbl-vip-request">Запрос VIP</div>
       <button class="modal-close" onclick="closeVipModal()">×</button>
     </div>
     <div class="modal-body" id="vip-modal-body">
@@ -429,13 +423,136 @@
   let isAdminChat = false;
   let referralsList = [];
 
+  const translations = {
+    ru: {
+      loading: "Загрузка данных...",
+      virtual: "← Виртуальный",
+      vip_status: "СТАТУС VIP",
+      no_vip: "Нет VIP",
+      expired: "Истёк",
+      user_id: "User ID",
+      vip_on_level: "VIP на уровне",
+      sponsor: "Мой спонсор",
+      write: "Написать",
+      activate_packet: "АКТИВИРОВАТЬ ПАКЕТ",
+      all_activated: "Все пакеты активированы",
+      request_vip: "ЗАПРОСИТЬ VIP",
+      matrix_fill: "Заполнение команды",
+      places: "мест",
+      pool_title: "БАЛАНС ПУЛА",
+      pool_sub: "До следующего распределения",
+      h: "час", m: "мин", s: "сек",
+      bal_referral: "Всего за приглашения",
+      bal_matrix: "Бонус за команду",
+      bal_pool: "Бонус активности",
+      bal_withdraw: "Доступно к выводу:",
+      withdraw: "ВЫВОД",
+      to_wallet: "На кошелёк",
+      to_market: "В маркетинг",
+      ai_recruiter: "ИИ-рекрутер",
+      ai_soon: "🤖 Скоро — интеллектуальный помощник для рекрутинга",
+      products: "Продукты и сервисы",
+      prod_1: "Аудит кошелька", prod_3: "Игры", prod_4: "Обменник", prod_5: "Налоги",
+      choose_chat: "Выберите чат",
+      chat: "Чат",
+      vip_request: "Запрос VIP",
+      root_system: "Корень системы",
+      no_referrals: "Список рефералов",
+      no_referrals_desc: "Пока нет рефералов",
+      admin: "Администрация",
+      admin_desc: "Только для чтения"
+    },
+    en: {
+      loading: "Loading data...",
+      virtual: "← Virtual",
+      vip_status: "VIP STATUS",
+      no_vip: "No VIP",
+      expired: "Expired",
+      user_id: "User ID",
+      vip_on_level: "VIP on level",
+      sponsor: "My sponsor",
+      write: "Write",
+      activate_packet: "ACTIVATE PACKET",
+      all_activated: "All packets activated",
+      request_vip: "REQUEST VIP",
+      matrix_fill: "Team filling",
+      places: "places",
+      pool_title: "POOL BALANCE",
+      pool_sub: "Until next distribution",
+      h: "h", m: "m", s: "s",
+      bal_referral: "Total referral",
+      bal_matrix: "Team Bonus",
+      bal_pool: "Activity Bonus",
+      bal_withdraw: "Available to withdraw:",
+      withdraw: "WITHDRAW",
+      to_wallet: "To wallet",
+      to_market: "To marketing",
+      ai_recruiter: "AI Recruiter",
+      ai_soon: "🤖 Soon — intelligent recruiting assistant",
+      products: "Products and services",
+      prod_1: "Wallet audit", prod_3: "Games", prod_4: "Exchanger", prod_5: "Taxes",
+      choose_chat: "Choose chat",
+      chat: "Chat",
+      vip_request: "VIP Request",
+      root_system: "System root",
+      no_referrals: "Referral list",
+      no_referrals_desc: "No referrals yet",
+      admin: "Administration",
+      admin_desc: "Read-only"
+    }
+  };
+
+  function t(key) {
+    return translations[currentLang][key] || key;
+  }
+
+  function applyTranslations() {
+    document.getElementById('lbl-loading').textContent = t('loading');
+    document.getElementById('btn-virtual').textContent = t('virtual');
+    document.getElementById('lbl-user-id').textContent = t('user_id');
+    document.getElementById('lbl-vip-on-level').textContent = t('vip_on_level');
+    document.getElementById('lbl-sponsor').textContent = t('sponsor');
+    document.getElementById('btn-write').textContent = t('write');
+    document.getElementById('btn-activate').textContent = t('activate_packet');
+    document.getElementById('btn-vip').textContent = t('request_vip');
+    document.getElementById('lbl-matrix-fill').textContent = t('matrix_fill');
+    document.getElementById('lbl-pool-title').textContent = t('pool_title');
+    document.getElementById('lbl-pool-sub').textContent = t('pool_sub');
+    document.getElementById('lbl-h').textContent = t('h');
+    document.getElementById('lbl-m').textContent = t('m');
+    document.getElementById('lbl-s').textContent = t('s');
+    document.getElementById('lbl-bal-referral').textContent = t('bal_referral');
+    document.getElementById('lbl-bal-matrix').textContent = t('bal_matrix');
+    document.getElementById('lbl-bal-pool').textContent = t('bal_pool');
+    document.getElementById('lbl-bal-withdraw').textContent = t('bal_withdraw');
+    document.getElementById('btn-withdraw').textContent = t('withdraw');
+    document.getElementById('lbl-to-wallet').textContent = t('to_wallet');
+    document.getElementById('lbl-to-market').textContent = t('to_market');
+    document.getElementById('lbl-ai-recruiter').textContent = t('ai_recruiter');
+    document.getElementById('lbl-ai-soon').textContent = t('ai_soon');
+    document.getElementById('lbl-products').textContent = t('products');
+    document.getElementById('prod-1').textContent = t('prod_1');
+    document.getElementById('prod-3').textContent = t('prod_3');
+    document.getElementById('prod-4').textContent = t('prod_4');
+    document.getElementById('prod-5').textContent = t('prod_5');
+    document.getElementById('lbl-choose-chat').textContent = t('choose_chat');
+    document.getElementById('chat-title').textContent = t('chat');
+    document.getElementById('lbl-vip-request').textContent = t('vip_request');
+    document.getElementById('chat-input').placeholder = currentLang === 'ru' ? 'Написать сообщение...' : 'Type a message...';
+    document.getElementById('lbl-vip-level').textContent = currentLang === 'ru' ? 'Уровень VIP (доступно: 1-1)' : 'VIP level (available: 1-1)';
+    document.getElementById('lbl-task-title').textContent = currentLang === 'ru' ? 'Задание' : 'Task';
+    document.getElementById('lbl-task-desc').textContent = currentLang === 'ru' ? 'Пройдите задания и приложите доказательство (ссылка).' : 'Complete tasks and provide proof (link).';
+    
+    if (userInfo) renderAll();
+  }
+
   function setLang(lang) {
     currentLang = lang;
     localStorage.setItem('virusmlm_lang', lang);
     document.querySelectorAll('.lang-menu button').forEach((b) => b.classList.remove('active'));
     document.getElementById('lang-' + lang).classList.add('active');
     document.getElementById('lang-menu').classList.remove('show');
-    if (userInfo) renderAll();
+    applyTranslations();
   }
 
   function toggleLangMenu() {
@@ -519,6 +636,7 @@
 
       document.getElementById('loading').style.display = 'none';
       document.getElementById('content').style.display = 'block';
+      applyTranslations();
 
     } catch (e) {
       console.error(e);
@@ -572,7 +690,7 @@
     const isActive = vipInfo[4];
     const daysLeft = Number(vipInfo[3]);
 
-    document.getElementById('vip-level-text').textContent = 'СТАТУС VIP';
+    document.getElementById('vip-level-text').textContent = t('vip_status');
 
     let starsHtml = '';
     for (let i = 1; i <= 5; i++) {
@@ -587,9 +705,9 @@
     if (isActive && daysLeft > 0) {
       document.getElementById('vip-duration').textContent = daysLeft + ' дн.';
     } else if (!isActive) {
-      document.getElementById('vip-duration').textContent = 'Нет VIP';
+      document.getElementById('vip-duration').textContent = t('no_vip');
     } else {
-      document.getElementById('vip-duration').textContent = 'Истёк';
+      document.getElementById('vip-duration').textContent = t('expired');
     }
 
     document.getElementById('user-address').textContent = shorten(userAddress);
@@ -605,7 +723,7 @@
   function renderSponsor() {
     const referrer = userInfo[1];
     if (referrer === '0x0000000000000000000000000000000000000000') {
-      document.getElementById('sponsor-address').textContent = 'Корень системы';
+      document.getElementById('sponsor-address').textContent = t('root_system');
     } else {
       document.getElementById('sponsor-address').textContent = shorten(referrer);
     }
@@ -621,10 +739,10 @@
 
     if (currentPacket >= 250) {
       document.getElementById('btn-activate').disabled = true;
-      document.getElementById('btn-activate').textContent = 'Все пакеты активированы';
+      document.getElementById('btn-activate').textContent = t('all_activated');
     } else {
       document.getElementById('btn-activate').disabled = false;
-      document.getElementById('btn-activate').textContent = 'АКТИВИРОВАТЬ ПАКЕТ';
+      document.getElementById('btn-activate').textContent = t('activate_packet');
     }
   }
 
@@ -642,7 +760,7 @@
         const widthPercent = (percent > 0 && percent < 1) ? 1 : Math.min(100, percent);
 
         document.getElementById('matrix-fill').style.width = widthPercent + '%';
-        document.getElementById('matrix-places').textContent = total + ' / ' + max + ' мест';
+        document.getElementById('matrix-places').textContent = total + ' / ' + max + ' ' + t('places');
         document.getElementById('matrix-percent').textContent = percent + '%';
       } else {
          document.getElementById('matrix-fill').style.width = '1%';
@@ -768,7 +886,7 @@
       showAlert('error', 'Ошибка: ' + msg);
     } finally {
       btn.disabled = false;
-      document.getElementById('btn-withdraw').textContent = 'ВЫВОД';
+      document.getElementById('btn-withdraw').textContent = t('withdraw');
     }
   }
 
@@ -825,7 +943,7 @@
         if (maxLevel === 0) {
           html += '<p class="vip-status">❌ Нужен пакет 50 USDT (минимум)</p>';
         } else {
-          html += '<label style="font-size:12px;font-weight:600;color:#6b7280;">Уровень VIP (доступно: 1-' + maxLevel + ')</label>';
+          html += '<label style="font-size:12px;font-weight:600;color:#6b7280;" id="lbl-vip-level">Уровень VIP (доступно: 1-' + maxLevel + ')</label>';
           html += '<select id="vip-level-select" style="margin-top:6px;margin-bottom:10px;" onchange="loadTasksForLevel()">';
           const percents = ['21%', '33%', '15%', '12%', '9%'];
           for (let i = 1; i <= maxLevel; i++) {
@@ -1012,8 +1130,8 @@
 
       html += `<div class="ref-item" id="ref-item-admin" onclick="openAdminChatModal()">
         <div>
-          <div class="ref-virid" style="color: #b28704;">Администрация</div>
-          <div class="ref-packet">Только для чтения</div>
+          <div class="ref-virid" style="color: #b28704;">${t('admin')}</div>
+          <div class="ref-packet">${t('admin_desc')}</div>
         </div>
         <div style="display:flex; align-items:center;">
           <div id="admin-unread-dot" class="ref-unread-dot" style="margin-right: 10px; display:${adminUnread > 0 ? 'block' : 'none'};"></div>
@@ -1027,7 +1145,7 @@
         html += `<div class="ref-item" id="ref-item-sponsor" onclick="openChatModal('${sponsor}', '${shorten(sponsor)}')">
           <div>
             <div class="ref-virid">${shorten(sponsor)}</div>
-            <div class="ref-packet">Спонсор</div>
+            <div class="ref-packet">${t('sponsor')}</div>
           </div>
           <div style="display:flex; align-items:center;">
             <div class="ref-unread-dot" style="margin-right: 10px; display:${sponsorUnread > 0 ? 'block' : 'none'};"></div>
@@ -1042,7 +1160,7 @@
           html += `<div class="ref-item" id="ref-item-${ref.wallet_address}" onclick="openChatModal('${ref.wallet_address}', '${shorten(ref.wallet_address)}')">
             <div>
               <div class="ref-virid">${shorten(ref.wallet_address)}</div>
-              <div class="ref-packet">Реферал</div>
+              <div class="ref-packet">${t('sponsor')}</div>
             </div>
             <div style="display:flex; align-items:center;">
               <div class="ref-unread-dot" style="margin-right: 10px; display:${refUnread > 0 ? 'block' : 'none'};"></div>
@@ -1053,8 +1171,8 @@
       } else {
         html += `<div class="ref-item" style="cursor:default; opacity:0.6;">
           <div>
-            <div class="ref-virid">Список рефералов</div>
-            <div class="ref-packet">Пока нет рефералов</div>
+            <div class="ref-virid">${t('no_referrals')}</div>
+            <div class="ref-packet">${t('no_referrals_desc')}</div>
           </div>
         </div>`;
       }
@@ -1073,7 +1191,7 @@
     currentPartnerId = partnerWallet;
     
     document.getElementById('ref-list-modal').classList.remove('active');
-    document.getElementById('chat-title').textContent = 'Чат с ' + partnerName;
+    document.getElementById('chat-title').textContent = t('chat') + ' ' + partnerName;
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
@@ -1087,7 +1205,7 @@
     currentPartnerId = 'admin';
     
     document.getElementById('ref-list-modal').classList.remove('active');
-    document.getElementById('chat-title').textContent = 'Администрация';
+    document.getElementById('chat-title').textContent = t('admin');
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
