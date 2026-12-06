@@ -539,10 +539,6 @@
     document.getElementById('chat-title').textContent = t('chat');
     document.getElementById('lbl-vip-request').textContent = t('vip_request');
     document.getElementById('chat-input').placeholder = currentLang === 'ru' ? 'Написать сообщение...' : 'Type a message...';
-    document.getElementById('lbl-vip-level').textContent = currentLang === 'ru' ? 'Уровень VIP (доступно: 1-1)' : 'VIP level (available: 1-1)';
-    document.getElementById('lbl-task-title').textContent = currentLang === 'ru' ? 'Задание' : 'Task';
-    document.getElementById('lbl-task-desc').textContent = currentLang === 'ru' ? 'Пройдите задания и приложите доказательство (ссылка).' : 'Complete tasks and provide proof (link).';
-    
     if (userInfo) renderAll();
   }
 
