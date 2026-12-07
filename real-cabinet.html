@@ -461,7 +461,8 @@
       no_referrals_desc: "Пока нет рефералов",
       admin: "Администрация",
       admin_desc: "Только для чтения",
-      chat_welcome: "Здесь вы можете писать своим партнёрам по команде и спонсору."
+      chat_welcome: "Здесь вы можете писать своим партнёрам по команде и спонсору.",
+      referral: "Реферал"
     },
     en: {
       loading: "Loading data...",
@@ -500,7 +501,8 @@
       no_referrals_desc: "No referrals yet",
       admin: "Administration",
       admin_desc: "Read-only",
-      chat_welcome: "Here you can write to your team partners and sponsor."
+      chat_welcome: "Here you can write to your team partners and sponsor.",
+      referral: "Referral"
     }
   };
 
@@ -1158,7 +1160,7 @@
           html += `<div class="ref-item" id="ref-item-${ref.wallet_address}" onclick="openChatModal('${ref.wallet_address}', '${shorten(ref.wallet_address)}')">
             <div>
               <div class="ref-virid">${shorten(ref.wallet_address)}</div>
-              <div class="ref-packet">${t('sponsor')}</div>
+              <div class="ref-packet">${t('referral')}</div>
             </div>
             <div style="display:flex; align-items:center;">
               <div class="ref-unread-dot" style="margin-right: 10px; display:${refUnread > 0 ? 'block' : 'none'};"></div>
