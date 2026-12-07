@@ -462,7 +462,36 @@
       admin: "Администрация",
       admin_desc: "Только для чтения",
       chat_welcome: "Здесь вы можете писать своим партнёрам по команде и спонсору.",
-      referral: "Реферал"
+      referral: "Реферал",
+      sybil_title: "1. Anti-Sybil верификация",
+      sybil_desc: "Отправьте фото с паспортом и кодовым словом на проверку.",
+      sybil_done: "✅ Anti-Sybil: пройдено",
+      sybil_pending: "Anti-Sybil на проверке",
+      sybil_rejected: "Anti-Sybil отклонён. Отправьте повторно.",
+      sybil_send: "Отправить на проверку",
+      vip_active: "✅ VIP активен",
+      vip_days: "Осталось:",
+      vip_days_short: "дн.",
+      vip_request_title: "2. Запрос VIP",
+      vip_need_packet: "❌ Нужен пакет 50 USDT (минимум)",
+      vip_level: "Уровень VIP (доступно: 1-",
+      vip_level_close: ")",
+      tasks_for: "Задания для",
+      tasks_star: "★:",
+      task_proof: "Ссылка на доказательство",
+      task_file: "Загрузить файл",
+      task_auto: "Проверить (авто)",
+      task_required: "Заполните все поля",
+      task_send: "Запросить VIP",
+      task_sent: "✅ Заявка на VIP отправлена",
+      task_error: "Ошибка",
+      task_no_tasks: "Нет активных заданий для этого уровня",
+      task_loading: "Загрузка заданий...",
+      task_error_load: "Ошибка загрузки заданий",
+      blocked: "⛔ Доступ заблокирован",
+      blocked_desc: "Вы в чёрном списке. Причина:",
+      choose_file: "Выберите файл",
+      file_uploaded: "Файл загружен"
     },
     en: {
       loading: "Loading data...",
@@ -502,7 +531,36 @@
       admin: "Administration",
       admin_desc: "Read-only",
       chat_welcome: "Here you can write to your team partners and sponsor.",
-      referral: "Referral"
+      referral: "Referral",
+      sybil_title: "1. Anti-Sybil verification",
+      sybil_desc: "Send a photo with passport and code word for verification.",
+      sybil_done: "✅ Anti-Sybil: passed",
+      sybil_pending: "Anti-Sybil on review",
+      sybil_rejected: "Anti-Sybil rejected. Please resubmit.",
+      sybil_send: "Send for review",
+      vip_active: "✅ VIP active",
+      vip_days: "Left:",
+      vip_days_short: "days",
+      vip_request_title: "2. Request VIP",
+      vip_need_packet: "❌ Need 50 USDT package (minimum)",
+      vip_level: "VIP level (available: 1-",
+      vip_level_close: ")",
+      tasks_for: "Tasks for",
+      tasks_star: "★:",
+      task_proof: "Proof link",
+      task_file: "Upload file",
+      task_auto: "Check (auto)",
+      task_required: "Fill all fields",
+      task_send: "Request VIP",
+      task_sent: "✅ VIP request sent",
+      task_error: "Error",
+      task_no_tasks: "No active tasks for this level",
+      task_loading: "Loading tasks...",
+      task_error_load: "Error loading tasks",
+      blocked: "⛔ Access blocked",
+      blocked_desc: "You are in the blacklist. Reason:",
+      choose_file: "Choose file",
+      file_uploaded: "File uploaded"
     }
   };
 
@@ -703,7 +761,7 @@
     document.getElementById('vip-stars').innerHTML = starsHtml;
 
     if (isActive && daysLeft > 0) {
-      document.getElementById('vip-duration').textContent = daysLeft + ' дн.';
+      document.getElementById('vip-duration').textContent = daysLeft + ' ' + t('vip_days_short');
     } else if (!isActive) {
       document.getElementById('vip-duration').textContent = t('no_vip');
     } else {
@@ -917,34 +975,56 @@
       const antiSybilVerified = vipInfo[5];
       const currentPacket = Number(userInfo[0]) / 1e18;
 
-      let html = '';
-
-      if (antiSybilVerified) {
-        html += '<div class="vip-step"><div class="vip-step-title done">✅ Anti-Sybil: пройдено</div></div>';
-      } else {
-        html += '<div class="vip-step">';
-        html += '<div class="vip-step-title">1. Anti-Sybil верификация</div>';
-        html += '<p class="vip-status">Отправьте фото с паспортом и кодовым словом на проверку.</p>';
-        html += '<input type="file" id="sybil-file" accept="image/*" style="margin-bottom:8px;">';
-        html += '<button class="btn btn-blue" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitSybil()">Отправить на проверку</button>';
-        html += '</div>';
+      // Проверка: в ЧС?
+      try {
+        const blRes = await fetch('https://api.virusmlm.com/api/v1/real/blacklist/check?walletAddress=' + userAddress);
+        const blData = await blRes.json();
+        if (blData.success && blData.data.blocked) {
+          body.innerHTML = `
+            <div class="vip-step" style="background:#fee2e2; border-color:#dc2626;">
+              <div class="vip-step-title" style="color:#dc2626;">${t('blocked')}</div>
+              <p class="vip-status">${t('blocked_desc')} ${blData.data.reason || '—'}</p>
+            </div>
+          `;
+          return;
+        }
+      } catch (e) {
+        console.warn('Blacklist check failed:', e);
       }
 
+      let html = '';
+
+      // Anti-Sybil
+      if (antiSybilVerified) {
+        html += `<div class="vip-step"><div class="vip-step-title done">${t('sybil_done')}</div></div>`;
+      } else {
+        html += '<div class="vip-step">';
+        html += `<div class="vip-step-title">${t('sybil_title')}</div>`;
+        html += `<p class="vip-status">${t('sybil_desc')}</p>`;
+        html += '<input type="file" id="sybil-file" accept="image/*" style="margin-bottom:8px;">';
+        html += `<button class="btn btn-blue" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitSybil()">${t('sybil_send')}</button>`;
+        html += '</div>';
+        // Блокируем остальное
+        body.innerHTML = html;
+        return;
+      }
+
+      // VIP активен?
       if (isActive) {
         html += '<div class="vip-step">';
-        html += '<div class="vip-step-title done">✅ VIP активен: ' + starLevel + ' ★</div>';
-        html += '<p class="vip-status">Осталось: ' + daysLeft + ' дн.</p>';
+        html += `<div class="vip-step-title done">${t('vip_active')}: ${starLevel} ★</div>`;
+        html += `<p class="vip-status">${t('vip_days')} ${daysLeft} ${t('vip_days_short')}</p>`;
         html += '</div>';
       } else {
         html += '<div class="vip-step">';
-        html += '<div class="vip-step-title">2. Запрос VIP</div>';
+        html += `<div class="vip-step-title">${t('vip_request_title')}</div>`;
 
         const maxLevel = Math.floor(currentPacket / 50);
         if (maxLevel === 0) {
-          html += '<p class="vip-status">❌ Нужен пакет 50 USDT (минимум)</p>';
+          html += `<p class="vip-status">${t('vip_need_packet')}</p>`;
         } else {
-          html += '<label style="font-size:12px;font-weight:600;color:#6b7280;" id="lbl-vip-level">Уровень VIP (доступно: 1-' + maxLevel + ')</label>';
-          html += '<select id="vip-level-select" style="margin-top:6px;margin-bottom:10px;" onchange="loadTasksForLevel()">';
+          html += `<label style="font-size:12px;font-weight:600;color:#6b7280;" id="lbl-vip-level">${t('vip_level')}${maxLevel}${t('vip_level_close')}</label>`;
+          html += `<select id="vip-level-select" style="margin-top:6px;margin-bottom:10px;" onchange="loadTasksForLevel()">`;
           const percents = ['21%', '33%', '15%', '12%', '9%'];
           for (let i = 1; i <= maxLevel; i++) {
             html += '<option value="' + i + '">' + i + ' ★ (' + percents[i - 1] + ')</option>';
@@ -952,7 +1032,7 @@
           html += '</select>';
 
           html += '<div id="tasks-container" style="margin-top:12px;">';
-          html += '<p class="vip-status">Загрузка заданий...</p>';
+          html += `<p class="vip-status">${t('task_loading')}</p>`;
           html += '</div>';
         }
 
@@ -978,35 +1058,50 @@
     if (!select) return;
 
     const starLevel = parseInt(select.value);
-    container.innerHTML = '<p class="vip-status">Загрузка заданий...</p>';
+    container.innerHTML = `<p class="vip-status">${t('task_loading')}</p>`;
 
     try {
       const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel);
       const data = await res.json();
 
       if (!data.success || data.data.length === 0) {
-        container.innerHTML = '<p class="vip-status">Нет активных заданий для этого уровня</p>';
+        container.innerHTML = `<p class="vip-status">${t('task_no_tasks')}</p>`;
         return;
       }
 
-      let html = '<div class="task-item"><div style="font-weight:700; margin-bottom:8px;">Задания для ' + starLevel + ' ★:</div></div>';
-      
+      let html = `<div class="task-item"><div style="font-weight:700; margin-bottom:8px;">${t('tasks_for')} ${starLevel} ${t('tasks_star')}</div></div>`;
+
       data.data.forEach(task => {
         html += '<div class="task-item">';
         html += '<div class="task-label">' + task.title_ru + '</div>';
         if (task.description_ru) {
           html += '<div style="font-size:12px; color:#6b7280; margin-bottom:4px;">' + task.description_ru + '</div>';
         }
-        html += '<input type="text" class="task-input" id="task-' + task.id + '" placeholder="Ссылка на доказательство">';
+
+        // URL-поле
+        if (task.check_type === 'URL' || task.check_type === 'URL+FILE') {
+          html += `<input type="text" class="task-input" id="task-url-${task.id}" placeholder="${t('task_proof')}">`;
+        }
+
+        // Файл-поле
+        if (task.check_type === 'FILE' || task.check_type === 'URL+FILE') {
+          html += `<input type="file" id="task-file-${task.id}" accept="image/*" style="margin-top:6px;">`;
+        }
+
+        // Авто
+        if (task.check_type === 'AUTO') {
+          html += `<p class="vip-status">${t('task_auto')}</p>`;
+        }
+
         html += '</div>';
       });
 
-      html += '<button class="btn btn-orange" style="margin-top:12px;padding:10px;font-size:13px;" onclick="submitVipWithTasks()">Запросить VIP</button>';
+      html += `<button class="btn btn-orange" style="margin-top:12px;padding:10px;font-size:13px;" onclick="submitVipWithTasks()">${t('task_send')}</button>`;
 
       container.innerHTML = html;
 
     } catch (e) {
-      container.innerHTML = '<p class="vip-status" style="color:red;">Ошибка загрузки заданий</p>';
+      container.innerHTML = `<p class="vip-status" style="color:red;">${t('task_error_load')}</p>`;
     }
   }
 
@@ -1015,22 +1110,49 @@
     if (!select) return;
     const starLevel = parseInt(select.value);
 
-    const inputs = document.querySelectorAll('.task-input');
+    const taskItems = document.querySelectorAll('.task-item');
     const proofs = [];
     let hasEmpty = false;
 
-    inputs.forEach(input => {
-      if (!input.value.trim()) {
+    for (const item of taskItems) {
+      const taskId = item.querySelector('[id^="task-url-"]')?.id?.replace('task-url-', '') || item.querySelector('[id^="task-file-"]')?.id?.replace('task-file-', '');
+      if (!taskId) continue;
+
+      const urlInput = document.getElementById('task-url-' + taskId);
+      const fileInput = document.getElementById('task-file-' + taskId);
+
+      let url = urlInput ? urlInput.value.trim() : '';
+      let fileUrl = '';
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const upRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-proof', {
+          method: 'POST',
+          body: formData
+        });
+        const upData = await upRes.json();
+        if (upData.success) {
+          fileUrl = upData.data.url;
+        } else {
+          alert('Ошибка загрузки файла: ' + (upData.error?.message || 'Unknown'));
+          return;
+        }
+      }
+
+      if ((urlInput && !url) || (fileInput && !fileUrl)) {
         hasEmpty = true;
       }
+
       proofs.push({
-        taskId: input.id.replace('task-', ''),
-        proof: input.value.trim()
+        taskId,
+        url: url || null,
+        fileUrl: fileUrl || null
       });
-    });
+    }
 
     if (hasEmpty) {
-      return alert('Заполните все задания (или оставьте пустым, если не выполнено)');
+      return alert(t('task_required'));
     }
 
     try {
@@ -1046,20 +1168,20 @@
       const data = await res.json();
       
       if (data.success) {
-        alert('✅ Заявка на VIP отправлена');
+        alert(t('task_sent'));
         closeVipModal();
       } else {
-        alert('Ошибка: ' + (data.error?.message || 'Unknown'));
+        alert(t('task_error') + ': ' + (data.error?.message || 'Unknown'));
       }
     } catch (e) {
-      alert('Ошибка: ' + e.message);
+      alert(t('task_error') + ': ' + e.message);
     }
   }
 
   async function submitSybil() {
     const fileInput = document.getElementById('sybil-file');
     if (!fileInput.files || fileInput.files.length === 0) {
-      return alert('Выберите файл');
+      return alert(t('choose_file'));
     }
 
     const file = fileInput.files[0];
@@ -1085,7 +1207,7 @@
       const verifyData = await verifyRes.json();
 
       if (verifyData.success) {
-        alert('✅ Отправлено на проверку админу');
+        alert(t('sybil_done'));
         loadVipModal();
       } else {
         alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
