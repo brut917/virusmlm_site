@@ -959,7 +959,7 @@
     document.body.style.overflow = '';
   }
 
-  async function loadVipModal() {
+    async function loadVipModal() {
     const body = document.getElementById('vip-modal-body');
 
     try {
@@ -1013,18 +1013,20 @@
         html += '<input type="file" id="sybil-file" accept="image/*" style="margin-bottom:8px;">';
         html += `<button class="btn btn-blue" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitSybil()">${t('sybil_send')}</button>`;
         html += '</div>';
-        // Блокируем остальное
         body.innerHTML = html;
         return;
       }
 
-      // VIP активен?
+      // VIP активен? (показываем статус, но НЕ скрываем задания)
       if (isActive) {
         html += '<div class="vip-step">';
         html += `<div class="vip-step-title done">${t('vip_active')}: ${starLevel} ★</div>`;
         html += `<p class="vip-status">${t('vip_days')} ${daysLeft} ${t('vip_days_short')}</p>`;
         html += '</div>';
-      } else {
+      }
+
+      // Блок с заданиями (показывается всегда, если Anti-Sybil пройден)
+      {
         html += '<div class="vip-step">';
         html += `<div class="vip-step-title">${t('vip_request_title')}</div>`;
 
