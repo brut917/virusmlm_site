@@ -972,7 +972,16 @@
       const starLevel = Number(vipInfo[0]);
       const isActive = vipInfo[4];
       const daysLeft = Number(vipInfo[3]);
-      const antiSybilVerified = vipInfo[5];
+      let antiSybilVerified = vipInfo[5];
+      if (!antiSybilVerified) {
+        try {
+          const sybilRes = await fetch('https://api.virusmlm.com/api/v1/real/check-sybil?walletAddress=' + userAddress);
+          const sybilData = await sybilRes.json();
+          if (sybilData.success && sybilData.data.verified) {
+            antiSybilVerified = true;
+          }
+        } catch (e) { console.warn('Ошибка проверки Anti-Sybil:', e); }
+      }
       const currentPacket = Number(userInfo[0]) / 1e18;
 
       // Проверка: в ЧС?
