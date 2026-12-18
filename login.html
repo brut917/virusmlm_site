@@ -245,29 +245,28 @@
 
   if (api.isAuthenticated()) { window.location.href = 'cabinet.html'; }
 
-  async function handleSendCode() {
+    async function handleSendCode() {
     hideAlert();
     const email = document.getElementById('email').value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', 'Введите корректный email'); return; }
-    if (!turnstileToken) { showAlert('error', 'Пройдите проверку Cloudflare Turnstile'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', i18n[currentLang].error_invalid_email); return; }
+    if (!turnstileToken) { showAlert('error', i18n[currentLang].error_captcha); return; }
 
-    setLoading('btn-send', true, 'Отправка...');
+    setLoading('btn-send', true, i18n[currentLang].sending_code);
     try {
-      // ИСПОЛЬЗУЕМ API.LOGIN ДЛЯ ВХОДА (ПРОВЕРКА, ЧТО АККАУНТ СУЩЕСТВУЕТ)
       await api.login(email, turnstileToken);
       
-      showAlert('success', 'Код отправлен на ' + email + '. Проверьте почту (включая спам).');
+      showAlert('success', i18n[currentLang].code_sent.replace('{email}', email));
       document.getElementById('code').focus();
       resetTurnstile();
     } catch (error) {
       if (error.code === 'NOT_FOUND' || (error.message || '').toLowerCase().includes('not found')) {
-        showAlert('error', 'Аккаунт с таким email не найден. Перейдите на страницу регистрации.');
+        showAlert('error', i18n[currentLang].error_not_found);
       } else if (error.code === 'TOO_MANY_REQUESTS') {
-        showAlert('error', error.message || 'Подождите минуту перед повторной отправкой.');
+        showAlert('error', error.message || i18n[currentLang].error_too_many);
       } else if ((error.message || '').toLowerCase().includes('captcha')) {
-        showAlert('error', 'Ошибка капчи. Обновите страницу и попробуйте снова.');
+        showAlert('error', i18n[currentLang].error_captcha_retry);
       } else {
-        showAlert('error', error.message || 'Ошибка отправки кода. Попробуйте позже.');
+        showAlert('error', error.message || i18n[currentLang].error_send_code);
       }
       resetTurnstile();
     } finally {
