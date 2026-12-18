@@ -139,14 +139,31 @@
   function onTurnstileExpired() { turnstileToken = null; }
   function resetTurnstile() { turnstileToken = null; if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} } }
 
-  const i18n = {
+    const i18n = {
     ru: {
       subtitle: "Вход в виртуальный кабинет",
       send_code: "Получить код на email",
       login_btn: "ВОЙТИ",
       placeholder_email: "Введите email",
       placeholder_code: "Введите код из письма",
-      login_text: "Нет аккаунта? <a href='index.html' id='login-link-text'>Зарегистрироваться</a>"
+      login_text: "Нет аккаунта? <a href='index.html' id='login-link-text'>Зарегистрироваться</a>",
+      error_invalid_email: "Введите корректный email",
+      error_captcha: "Пройдите проверку Cloudflare Turnstile",
+      sending_code: "Отправка...",
+      code_sent: "Код отправлен на {email}. Проверьте почту (включая спам).",
+      error_not_found: "Аккаунт с таким email не найден. Перейдите на страницу регистрации.",
+      error_too_many: "Подождите минуту перед повторной отправкой.",
+      error_captcha_retry: "Ошибка капчи. Обновите страницу и попробуйте снова.",
+      error_send_code: "Ошибка отправки кода. Попробуйте позже.",
+      signing_in: "Вход...",
+      login_success: "Вход выполнен! Переход в кабинет...",
+      error_code_not_found: "Код не найден или истёк. Запросите новый код.",
+      error_code_invalid: "Неверный код. Проверьте и попробуйте снова.",
+      error_too_many_attempts: "Слишком много попыток. Запросите новый код.",
+      error_account_not_found: "Аккаунт не найден. Перейдите на страницу регистрации.",
+      error_login: "Ошибка входа. Попробуйте позже.",
+      error_captcha_page: "Ошибка капчи. Обновите страницу.",
+      btn_real_cabinet: "Реальный кабинет"
     },
     en: {
       subtitle: "Login to virtual cabinet",
@@ -154,7 +171,24 @@
       login_btn: "LOG IN",
       placeholder_email: "Enter email",
       placeholder_code: "Enter code from email",
-      login_text: "No account? <a href='index.html' id='login-link-text'>Register</a>"
+      login_text: "No account? <a href='index.html' id='login-link-text'>Register</a>",
+      error_invalid_email: "Enter a valid email",
+      error_captcha: "Pass Cloudflare Turnstile check",
+      sending_code: "Sending...",
+      code_sent: "Code sent to {email}. Check your email (including spam).",
+      error_not_found: "Account with this email not found. Go to registration page.",
+      error_too_many: "Wait a minute before resending.",
+      error_captcha_retry: "Captcha error. Refresh the page and try again.",
+      error_send_code: "Error sending code. Try again later.",
+      signing_in: "Signing in...",
+      login_success: "Login successful! Redirecting to cabinet...",
+      error_code_not_found: "Code not found or expired. Request a new code.",
+      error_code_invalid: "Invalid code. Check and try again.",
+      error_too_many_attempts: "Too many attempts. Request a new code.",
+      error_account_not_found: "Account not found. Go to registration page.",
+      error_login: "Login error. Try again later.",
+      error_captcha_page: "Captcha error. Refresh the page.",
+      btn_real_cabinet: "Real cabinet"
     },
   };
 
