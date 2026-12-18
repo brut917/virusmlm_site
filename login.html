@@ -123,14 +123,16 @@
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAFQoVElxKXtVNUcR" data-theme="dark" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"></div>
     </div>
 
-    <button class="btn btn-green" id="btn-login" onclick="handleLogin()">ВОЙТИ</button>
+     <button class="btn btn-green" id="btn-login" onclick="handleLogin()">ВОЙТИ</button>
+
+    <button class="btn btn-blue" id="btn-real-cabinet" onclick="openRealCabinet()" style="margin-top: 12px;">Реальный кабинет</button>
 
     <div class="login-link" id="login-link-container">
       Нет аккаунта? <a href="index.html" id="login-link-text">Зарегистрироваться</a>
     </div>
   </div>
 </div>
-
+   
 <script src="api.js"></script>
 
 <script>
@@ -148,6 +150,8 @@
       placeholder_code: "Введите код из письма",
       login_text: "Нет аккаунта? <a href='index.html' id='login-link-text'>Зарегистрироваться</a>",
       error_invalid_code: "Введите 6-значный код из письма",
+      btn_real_cabinet: "Реальный кабинет",
+      real_cabinet_soon: "Реальный кабинет скоро будет доступен",
       error_invalid_email: "Введите корректный email",
       error_captcha: "Пройдите проверку Cloudflare Turnstile",
       sending_code: "Отправка...",
@@ -174,6 +178,8 @@
       placeholder_code: "Enter code from email",
       login_text: "No account? <a href='index.html' id='login-link-text'>Register</a>",
       error_invalid_code: "Enter 6-digit code from email",
+      btn_real_cabinet: "Real cabinet",
+      real_cabinet_soon: "Real cabinet will be available soon",
       error_invalid_email: "Enter a valid email",
       error_captcha: "Pass Cloudflare Turnstile check",
       sending_code: "Sending...",
@@ -204,6 +210,7 @@
     document.getElementById('email').placeholder = i18n[lang].placeholder_email;
     document.getElementById('code').placeholder = i18n[lang].placeholder_code;
     document.getElementById('login-link-container').innerHTML = i18n[lang].login_text;
+    document.getElementById('btn-real-cabinet').textContent = i18n[lang].btn_real_cabinet;
 
     document.querySelectorAll('.lang-menu button').forEach((b) => b.classList.remove('active'));
     document.getElementById('lang-' + lang).classList.add('active');
@@ -304,6 +311,10 @@
       setLoading('btn-login', false);
       document.getElementById('btn-login').textContent = i18n[currentLang].login_btn;
     }
+  }
+
+   function openRealCabinet() {
+    alert(i18n[currentLang].real_cabinet_soon || 'Скоро будет доступно');
   }
 </script>
 
