@@ -147,6 +147,7 @@
       placeholder_email: "Введите email",
       placeholder_code: "Введите код из письма",
       login_text: "Нет аккаунта? <a href='index.html' id='login-link-text'>Зарегистрироваться</a>",
+      error_invalid_code: "Введите 6-значный код из письма",
       error_invalid_email: "Введите корректный email",
       error_captcha: "Пройдите проверку Cloudflare Turnstile",
       sending_code: "Отправка...",
@@ -172,6 +173,7 @@
       placeholder_email: "Enter email",
       placeholder_code: "Enter code from email",
       login_text: "No account? <a href='index.html' id='login-link-text'>Register</a>",
+      error_invalid_code: "Enter 6-digit code from email",
       error_invalid_email: "Enter a valid email",
       error_captcha: "Pass Cloudflare Turnstile check",
       sending_code: "Sending...",
@@ -275,28 +277,28 @@
     }
   }
 
-  async function handleLogin() {
+    async function handleLogin() {
     hideAlert();
     const email = document.getElementById('email').value.trim();
     const code = document.getElementById('code').value.trim();
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', 'Введите корректный email'); return; }
-    if (!code || !/^\d{6}$/.test(code)) { showAlert('error', 'Введите 6-значный код из письма'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', i18n[currentLang].error_invalid_email); return; }
+    if (!code || !/^\d{6}$/.test(code)) { showAlert('error', i18n[currentLang].error_invalid_code); return; }
 
-    setLoading('btn-login', true, 'Вход...');
+    setLoading('btn-login', true, i18n[currentLang].signing_in);
     try {
       await api.loginVerify(email, code);
-      showAlert('success', 'Вход выполнен! Переход в кабинет...');
+      showAlert('success', i18n[currentLang].login_success);
       setTimeout(() => { window.location.href = 'cabinet.html'; }, 800);
     } catch (error) {
       switch (error.code) {
-        case 'CODE_NOT_FOUND': showAlert('error', 'Код не найден или истёк. Запросите новый код.'); break;
-        case 'CODE_INVALID': showAlert('error', 'Неверный код. Проверьте и попробуйте снова.'); break;
-        case 'TOO_MANY_ATTEMPTS': showAlert('error', 'Слишком много попыток. Запросите новый код.'); break;
-        case 'NOT_FOUND': showAlert('error', 'Аккаунт не найден. Перейдите на страницу регистрации.'); break;
+        case 'CODE_NOT_FOUND': showAlert('error', i18n[currentLang].error_code_not_found); break;
+        case 'CODE_INVALID': showAlert('error', i18n[currentLang].error_code_invalid); break;
+        case 'TOO_MANY_ATTEMPTS': showAlert('error', i18n[currentLang].error_too_many_attempts); break;
+        case 'NOT_FOUND': showAlert('error', i18n[currentLang].error_account_not_found); break;
         default:
-          if ((error.message || '').toLowerCase().includes('captcha')) { showAlert('error', 'Ошибка капчи. Обновите страницу.'); }
-          else { showAlert('error', error.message || 'Ошибка входа. Попробуйте позже.'); }
+          if ((error.message || '').toLowerCase().includes('captcha')) { showAlert('error', i18n[currentLang].error_captcha_page); }
+          else { showAlert('error', error.message || i18n[currentLang].error_login); }
       }
     } finally {
       setLoading('btn-login', false);
