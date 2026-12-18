@@ -287,8 +287,8 @@
     </div>
     <div class="offer-body">
       <div class="offer-lang-tabs">
-        <button class="active" id="offer-tab-ru" onclick="setOfferLang('ru')">RU</button>
         <button id="offer-tab-en" onclick="setOfferLang('en')">EN</button>
+        <button class="active" id="offer-tab-ru" onclick="setOfferLang('ru')">RU</button>
       </div>
 
       <!-- RU -->
@@ -479,7 +479,7 @@
     if (e.key === 'Escape') closeOfferModal();
   });
 
-  const i18n = {
+    const i18n = {
     ru: {
       subtitle: "Регистрация по приглашению",
       sponsor_label: "Ваш спонсор",
@@ -494,6 +494,24 @@
       offer_link: "договора оферты",
       offer_suffix: " и подтверждаю, что бесплатная регистрация даёт мне статус аффилированного партнёра Virus MLM. Регистрация является бесплатной и не к чему меня не обязывает. У меня есть право участвовать в партнёрской программе и получать вознаграждение за продвижение продуктов и сервисов платформы. Все начисления и выплаты осуществляются в соответствии с действующей маркетинговой программой Virus MLM и её условиями.",
       notice: "После бесплатной регистрации мне предоставляется ранний доступ к виртуальному кабинету — симулятору экосистемы Virus MLM. В виртуальном кабинете можно ознакомиться с принципами работы матрицы, реферальной программы и лидерского пула в формате реального времени на тестовые деньги. Для участия в реальной программе и получения реферальных выплат на крипто кошелёк, требуется реальная активация смарт контракта с соблюдением установленных условий.",
+      error_invalid_email: "Введите корректный email",
+      error_captcha: "Пройдите проверку Cloudflare Turnstile",
+      sending_code: "Отправка...",
+      code_sent: "Код отправлен на {email}. Проверьте почту (включая спам).",
+      error_email_exists: "Этот email уже зарегистрирован. Перейдите на страницу входа.",
+      error_too_many: "Подождите минуту перед повторной отправкой.",
+      error_captcha_retry: "Ошибка капчи. Обновите страницу и попробуйте снова.",
+      error_send_code: "Ошибка отправки кода. Попробуйте позже.",
+      error_invalid_code: "Введите 6-значный код из письма",
+      error_accept_offer: "Необходимо принять условия оферты",
+      registering: "Регистрация...",
+      register_success: "Регистрация успешна! Переход в кабинет...",
+      error_code_not_found: "Код не найден или истёк. Запросите новый код.",
+      error_code_invalid: "Неверный код. Проверьте и попробуйте снова.",
+      error_too_many_attempts: "Слишком много попыток. Запросите новый код.",
+      error_sponsor_not_found: "Спонсор не найден. Проверьте реферальную ссылку.",
+      error_register: "Ошибка регистрации. Попробуйте позже.",
+      error_captcha_page: "Ошибка капчи. Обновите страницу."
     },
     en: {
       subtitle: "Registration by invitation",
@@ -509,6 +527,24 @@
       offer_link: "offer agreement",
       offer_suffix: " and confirm that free registration gives me the status of an affiliate partner of Virus MLM. Registration is free and does not obligate me to anything. I have the right to participate in the partner program and receive rewards for promoting the platform's products and services. All accruals and payouts are made in accordance with the current Virus MLM marketing program and its terms.",
       notice: "After free registration I get early access to the virtual cabinet — a simulator of the Virus MLM ecosystem. There I can learn how the matrix, referral program and leader pool work in real time using test money. To participate in the real program and receive payouts to my crypto wallet, real smart contract activation and compliance with the established conditions are required.",
+      error_invalid_email: "Enter a valid email",
+      error_captcha: "Pass Cloudflare Turnstile check",
+      sending_code: "Sending...",
+      code_sent: "Code sent to {email}. Check your email (including spam).",
+      error_email_exists: "This email is already registered. Go to login page.",
+      error_too_many: "Wait a minute before resending.",
+      error_captcha_retry: "Captcha error. Refresh the page and try again.",
+      error_send_code: "Error sending code. Try again later.",
+      error_invalid_code: "Enter 6-digit code from email",
+      error_accept_offer: "You must accept the offer terms",
+      registering: "Registering...",
+      register_success: "Registration successful! Redirecting to cabinet...",
+      error_code_not_found: "Code not found or expired. Request a new code.",
+      error_code_invalid: "Invalid code. Check and try again.",
+      error_too_many_attempts: "Too many attempts. Request a new code.",
+      error_sponsor_not_found: "Sponsor not found. Check referral link.",
+      error_register: "Registration error. Try again later.",
+      error_captcha_page: "Captcha error. Refresh the page."
     },
   };
 
@@ -585,27 +621,27 @@
 
   if (api.isAuthenticated()) { window.location.href = 'cabinet.html'; }
 
-  async function handleSendCode() {
+    async function handleSendCode() {
     hideAlert();
     const email = document.getElementById('email').value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', 'Введите корректный email'); return; }
-    if (!turnstileToken) { showAlert('error', 'Пройдите проверку Cloudflare Turnstile'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', i18n[currentLang].error_invalid_email); return; }
+    if (!turnstileToken) { showAlert('error', i18n[currentLang].error_captcha); return; }
 
-    setLoading('btn-send', true, 'Отправка...');
+    setLoading('btn-send', true, i18n[currentLang].sending_code);
     try {
       await api.sendCode(email, turnstileToken);
-      showAlert('success', 'Код отправлен на ' + email + '. Проверьте почту (включая спам).');
+      showAlert('success', i18n[currentLang].code_sent.replace('{email}', email));
       document.getElementById('code').focus();
       resetTurnstile();
     } catch (error) {
       if (error.code === 'CONFLICT' || (error.message || '').toLowerCase().includes('already registered')) {
-        showAlert('error', 'Этот email уже зарегистрирован. Перейдите на страницу входа.');
+        showAlert('error', i18n[currentLang].error_email_exists);
       } else if (error.code === 'TOO_MANY_REQUESTS') {
-        showAlert('error', error.message || 'Подождите минуту перед повторной отправкой.');
+        showAlert('error', error.message || i18n[currentLang].error_too_many);
       } else if ((error.message || '').toLowerCase().includes('captcha')) {
-        showAlert('error', 'Ошибка капчи. Обновите страницу и попробуйте снова.');
+        showAlert('error', i18n[currentLang].error_captcha_retry);
       } else {
-        showAlert('error', error.message || 'Ошибка отправки кода. Попробуйте позже.');
+        showAlert('error', error.message || i18n[currentLang].error_send_code);
       }
       resetTurnstile();
     } finally {
@@ -614,32 +650,32 @@
     }
   }
 
-  async function handleRegister() {
+    async function handleRegister() {
     hideAlert();
     const email = document.getElementById('email').value.trim();
     const code = document.getElementById('code').value.trim();
     const acceptOffer = document.getElementById('accept-offer').checked;
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', 'Введите корректный email'); return; }
-    if (!code || !/^\d{6}$/.test(code)) { showAlert('error', 'Введите 6-значный код из письма'); return; }
-    if (!acceptOffer) { showAlert('error', 'Необходимо принять условия оферты'); return; }
-    if (!turnstileToken) { showAlert('error', 'Пройдите проверку Cloudflare Turnstile'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', i18n[currentLang].error_invalid_email); return; }
+    if (!code || !/^\d{6}$/.test(code)) { showAlert('error', i18n[currentLang].error_invalid_code); return; }
+    if (!acceptOffer) { showAlert('error', i18n[currentLang].error_accept_offer); return; }
+    if (!turnstileToken) { showAlert('error', i18n[currentLang].error_captcha); return; }
 
-    setLoading('btn-register', true, 'Регистрация...');
+    setLoading('btn-register', true, i18n[currentLang].registering);
     try {
       await api.register(email, code, referrerVirId, turnstileToken, true);
-      showAlert('success', 'Регистрация успешна! Переход в кабинет...');
+      showAlert('success', i18n[currentLang].register_success);
       setTimeout(() => { window.location.href = 'cabinet.html'; }, 800);
     } catch (error) {
       switch (error.code) {
-        case 'CODE_NOT_FOUND': showAlert('error', 'Код не найден или истёк. Запросите новый код.'); break;
-        case 'CODE_INVALID': showAlert('error', 'Неверный код. Проверьте и попробуйте снова.'); break;
-        case 'TOO_MANY_ATTEMPTS': showAlert('error', 'Слишком много попыток. Запросите новый код.'); break;
-        case 'CONFLICT': showAlert('error', 'Этот email уже зарегистрирован. Перейдите на страницу входа.'); break;
-        case 'NOT_FOUND': showAlert('error', 'Спонсор не найден. Проверьте реферальную ссылку.'); break;
+        case 'CODE_NOT_FOUND': showAlert('error', i18n[currentLang].error_code_not_found); break;
+        case 'CODE_INVALID': showAlert('error', i18n[currentLang].error_code_invalid); break;
+        case 'TOO_MANY_ATTEMPTS': showAlert('error', i18n[currentLang].error_too_many_attempts); break;
+        case 'CONFLICT': showAlert('error', i18n[currentLang].error_email_exists); break;
+        case 'NOT_FOUND': showAlert('error', i18n[currentLang].error_sponsor_not_found); break;
         default:
-          if ((error.message || '').toLowerCase().includes('captcha')) { showAlert('error', 'Ошибка капчи. Обновите страницу.'); }
-          else { showAlert('error', error.message || 'Ошибка регистрации. Попробуйте позже.'); }
+          if ((error.message || '').toLowerCase().includes('captcha')) { showAlert('error', i18n[currentLang].error_captcha_page); }
+          else { showAlert('error', error.message || i18n[currentLang].error_register); }
       }
       resetTurnstile();
     } finally {
