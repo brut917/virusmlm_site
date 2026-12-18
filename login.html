@@ -117,7 +117,7 @@
     <input type="email" class="input" placeholder="Введите email" id="email">
     <button class="btn btn-blue" id="btn-send" onclick="handleSendCode()">Получить код на email</button>
 
-    <input type="text" class="input" placeholder="Введите код из письма" id="code" style="margin-top:12px;">
+    <input type="text" class="input" placeholder="Введите код из письма" id="code" style="margin-top:12px;" autocomplete="off">
 
     <div class="captcha-wrap">
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAFQoVElxKXtVNUcR" data-theme="dark" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"></div>
