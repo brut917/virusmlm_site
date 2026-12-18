@@ -491,6 +491,7 @@
       blocked: "⛔ Доступ заблокирован",
       blocked_desc: "Вы в чёрном списке. Причина:",
       choose_file: "Выберите файл",
+      activate_packet_with_sum: "АКТИВИРОВАТЬ ПАКЕТ",
       file_uploaded: "Файл загружен"
     },
     en: {
@@ -560,6 +561,7 @@
       blocked: "⛔ Access blocked",
       blocked_desc: "You are in the blacklist. Reason:",
       choose_file: "Choose file",
+      activate_packet_with_sum: "ACTIVATE PACKET",
       file_uploaded: "File uploaded"
     }
   };
@@ -787,7 +789,7 @@
     }
   }
 
-  function renderPackets() {
+    function renderPackets() {
     const currentPacket = Number(userInfo[0]) / 1e18;
     document.querySelectorAll('.packet').forEach((p) => {
       const val = parseInt(p.getAttribute('data-packet'), 10);
@@ -795,12 +797,14 @@
       else p.classList.remove('active');
     });
 
+    // Динамическая кнопка: следующий пакет
+    const nextPacket = currentPacket + 50;
     if (currentPacket >= 250) {
       document.getElementById('btn-activate').disabled = true;
       document.getElementById('btn-activate').textContent = t('all_activated');
     } else {
       document.getElementById('btn-activate').disabled = false;
-      document.getElementById('btn-activate').textContent = t('activate_packet');
+      document.getElementById('btn-activate').textContent = t('activate_packet') + ' ' + nextPacket;
     }
   }
 
@@ -896,7 +900,7 @@
       return;
     }
 
-    if (!confirm('Активировать пакет ' + nextPacket + '?')) return;
+    if (!confirm(t('activate_packet_with_sum') + ' ' + (currentPacket + 50) + ' USDT?')) return;
 
     const btn = document.getElementById('btn-activate');
     btn.disabled = true;
