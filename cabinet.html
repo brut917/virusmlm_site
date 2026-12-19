@@ -577,6 +577,8 @@
       broadcast_success: "Сообщение отправлено всем рефералам!",
       broadcast_confirm: "Отправить это сообщение ВСЕМ вашим рефералам?",
       admin_label: "Администрация",
+      menu_logout: "Выйти",
+      menu_real: "Кабинет",
       welcome_chat: "Здесь вы можете писать своим партнёрам по команде и спонсору.",
       mm_hint: "⚠️ В браузере MetaMask русский ввод может не работать. Откройте сайт в обычном браузере (Chrome / Safari) для ввода на русском."
     },
@@ -658,6 +660,8 @@
       broadcast_success: "Message sent to all referrals!",
       broadcast_confirm: "Send this message to ALL your referrals?",
       admin_label: "Administration",
+      menu_logout: "Log out",
+      menu_real: "Cabinet",
       welcome_chat: "Here you can write to your team partners and sponsor.",
       mm_hint: "⚠️ In the MetaMask browser, Russian input may not work. Open the site in a regular browser (Chrome / Safari) to type in Russian."
     }
@@ -741,6 +745,10 @@
     document.getElementById('donate-source-pool').textContent = t('donate_source_pool');
     document.getElementById('donate-amount-label').textContent = t('donate_amount_label');
     document.getElementById('donate-btn').textContent = t('donate_btn');
+    
+    // Меню "Выйти"
+    document.getElementById('menu-logout').textContent = t('menu_logout');
+    document.getElementById('menu-real').textContent = t('menu_real');
     
     if (userData) {
       const current = userData.currentPacket || 0;
