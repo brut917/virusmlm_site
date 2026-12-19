@@ -49,6 +49,12 @@
   .lang-menu button:hover { background: #374151; color: #fff; }
   .lang-menu button.active { background: #2196f3; color: #fff; }
 
+  .logout-dropdown { position: relative; display: inline-block; }
+  .logout-menu { display: none; position: absolute; left: 0; top: 100%; margin-top: 4px; background: #1f2937; border: 1px solid #374151; border-radius: 5px; overflow: hidden; z-index: 200; min-width: 150px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .logout-menu.show { display: block; }
+  .logout-menu button { display: block; width: 100%; padding: 10px 14px; background: transparent; color: #e5e7eb; border: none; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+  .logout-menu button:hover { background: #374151; color: #fff; }
+
   @media (max-width: 480px) {
     .header { padding: 12px 10px; min-height: 56px; }
     .header-left { gap: 4px; }
@@ -818,6 +824,19 @@
       window.location.href = 'index.html';
     }
   }
+
+  function toggleLogoutMenu() {
+    document.getElementById('logout-menu').classList.toggle('show');
+  }
+  function goToRealCabinet() {
+    window.location.href = 'real-cabinet.html';
+  }
+  document.addEventListener('click', function(event) {
+    const dd = document.querySelector('.logout-dropdown');
+    if (dd && !dd.contains(event.target)) {
+      document.getElementById('logout-menu').classList.remove('show');
+    }
+  });
 
   function copyRefLink() {
     if (!userData || !userData.virId) return;
