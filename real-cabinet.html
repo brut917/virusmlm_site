@@ -1187,7 +1187,7 @@
     }
   }
 
-  async function submitSybil() {
+    async function submitSybil() {
     const fileInput = document.getElementById('sybil-file');
     if (!fileInput.files || fileInput.files.length === 0) {
       return alert(t('choose_file'));
@@ -1197,9 +1197,15 @@
     const formData = new FormData();
     formData.append('file', file);
 
+    const token = localStorage.getItem('virusmlm_token');
+    if (!token) {
+      return alert('Нужна авторизация в виртуальном кабинете');
+    }
+
     try {
       const uploadRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
         method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token },
         body: formData
       });
       const uploadData = await uploadRes.json();
@@ -1210,7 +1216,10 @@
 
       const verifyRes = await fetch('https://api.virusmlm.com/api/v1/real/verify-sybil', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
         body: JSON.stringify({ walletAddress: userAddress, proofUrl: uploadData.data.url })
       });
       const verifyData = await verifyRes.json();
