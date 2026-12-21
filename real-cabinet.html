@@ -1069,8 +1069,16 @@
     const starLevel = parseInt(select.value);
     container.innerHTML = `<p class="vip-status">${t('task_loading')}</p>`;
 
+    const token = localStorage.getItem('virusmlm_token');
+    if (!token) {
+      container.innerHTML = `<p class="vip-status" style="color:red;">Нужна авторизация</p>`;
+      return;
+    }
+
     try {
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel);
+      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
       const data = await res.json();
 
       if (!data.success || data.data.length === 0) {
@@ -1087,17 +1095,14 @@
           html += '<div style="font-size:12px; color:#6b7280; margin-bottom:4px;">' + task.description_ru + '</div>';
         }
 
-        // URL-поле
         if (task.check_type === 'URL' || task.check_type === 'URL+FILE') {
           html += `<input type="text" class="task-input" id="task-url-${task.id}" placeholder="${t('task_proof')}">`;
         }
 
-        // Файл-поле
         if (task.check_type === 'FILE' || task.check_type === 'URL+FILE') {
           html += `<input type="file" id="task-file-${task.id}" accept="image/*" style="margin-top:6px;">`;
         }
 
-        // Авто
         if (task.check_type === 'AUTO') {
           html += `<p class="vip-status">${t('task_auto')}</p>`;
         }
@@ -1114,10 +1119,15 @@
     }
   }
 
-  async function submitVipWithTasks() {
+    async function submitVipWithTasks() {
     const select = document.getElementById('vip-level-select');
     if (!select) return;
     const starLevel = parseInt(select.value);
+
+    const token = localStorage.getItem('virusmlm_token');
+    if (!token) {
+      return alert('Нужна авторизация');
+    }
 
     const taskItems = document.querySelectorAll('.task-item');
     const proofs = [];
@@ -1138,6 +1148,7 @@
         formData.append('file', fileInput.files[0]);
         const upRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-proof', {
           method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
           body: formData
         });
         const upData = await upRes.json();
@@ -1167,15 +1178,18 @@
     try {
       const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          walletAddress: userAddress, 
-          starLevel, 
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          walletAddress: userAddress,
+          starLevel,
           proofUrl: JSON.stringify(proofs)
         })
       });
       const data = await res.json();
-      
+
       if (data.success) {
         alert(t('task_sent'));
         closeVipModal();
