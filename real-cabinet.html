@@ -1229,7 +1229,7 @@
     }
   }
 
-    async function submitSybil() {
+  async function submitSybil() {
     const fileInput = document.getElementById('sybil-file');
     if (!fileInput.files || fileInput.files.length === 0) {
       return alert(t('choose_file'));
@@ -1244,6 +1244,13 @@
       return alert('Нужна авторизация в виртуальном кабинете');
     }
 
+    const sendBtn = document.querySelector('#vip-modal-body .btn-blue');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = currentLang === 'ru' ? 'Загрузка файла...' : 'Uploading file...'; }
+    const statusEl = document.createElement('div');
+    statusEl.style.cssText = 'font-size:12px;color:#6b7280;margin-top:4px;';
+    statusEl.textContent = currentLang === 'ru' ? 'Загрузка файла...' : 'Uploading file...';
+    fileInput.parentNode.appendChild(statusEl);
+
     try {
       const uploadRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
         method: 'POST',
@@ -1251,10 +1258,16 @@
         body: formData
       });
       const uploadData = await uploadRes.json();
-      
+
       if (!uploadData.success) {
+        statusEl.textContent = (currentLang === 'ru' ? '❌ Ошибка: ' : '❌ Error: ') + (uploadData.error?.message || 'Unknown');
+        statusEl.style.color = '#dc2626';
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = t('sybil_send'); }
         return alert('Ошибка загрузки: ' + (uploadData.error?.message || 'Unknown'));
       }
+
+      statusEl.textContent = currentLang === 'ru' ? '✅ Файл загружен' : '✅ File uploaded';
+      statusEl.style.color = '#059669';
 
       const verifyRes = await fetch('https://api.virusmlm.com/api/v1/real/verify-sybil', {
         method: 'POST',
@@ -1274,6 +1287,8 @@
       }
     } catch (e) {
       alert('Ошибка: ' + e.message);
+    } finally {
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = t('sybil_send'); }
     }
   }
 
