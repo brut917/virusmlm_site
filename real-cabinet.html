@@ -1123,6 +1123,8 @@
     const select = document.getElementById('vip-level-select');
     if (!select) return;
     const starLevel = parseInt(select.value);
+    const sendBtn = document.querySelector('#tasks-container .btn-orange');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = t('task_loading'); }
 
     const token = localStorage.getItem('virusmlm_token');
     if (!token) {
@@ -1144,6 +1146,10 @@
       let fileUrl = '';
 
       if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const statusEl = document.createElement('div');
+        statusEl.style.cssText = 'font-size:12px;color:#6b7280;margin-top:4px;';
+        statusEl.textContent = currentLang === 'ru' ? 'Загрузка файла...' : 'Uploading file...';
+        fileInput.parentNode.appendChild(statusEl);
         const formData = new FormData();
         formData.append('file', fileInput.files[0]);
         const upRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-proof', {
@@ -1152,9 +1158,14 @@
           body: formData
         });
         const upData = await upRes.json();
-        if (upData.success) {
+          if (upData.success) {
           fileUrl = upData.data.url;
+          statusEl.textContent = currentLang === 'ru' ? '✅ Файл загружен' : '✅ File uploaded';
+          statusEl.style.color = '#059669';
         } else {
+          statusEl.textContent = (currentLang === 'ru' ? '❌ Ошибка: ' : '❌ Error: ') + (upData.error?.message || 'Unknown');
+          statusEl.style.color = '#dc2626';
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = t('task_send'); }
           alert('Ошибка загрузки файла: ' + (upData.error?.message || 'Unknown'));
           return;
         }
@@ -1198,6 +1209,8 @@
       }
     } catch (e) {
       alert(t('task_error') + ': ' + e.message);
+    } finally {
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = t('task_send'); }
     }
   }
 
