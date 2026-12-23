@@ -1256,7 +1256,7 @@
       const verifyData = await verifyRes.json();
 
       if (verifyData.success) {
-        alert(t('sybil_done'));
+        alert(currentLang === 'ru' ? '✅ Заявка отправлена на проверку' : '✅ Request submitted for review');
         loadVipModal();
       } else {
         alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
