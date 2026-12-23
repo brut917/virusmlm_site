@@ -464,7 +464,10 @@
       chat_welcome: "Здесь вы можете писать своим партнёрам по команде и спонсору.",
       referral: "Реферал",
       sybil_title: "1. Anti-Sybil верификация",
-      sybil_desc: "Сделайте селфи с листом бумаги, на котором написано «VIRUS VIP» и сегодняшняя дата. Лицо и надпись должны быть чётко видны.",
+      sybil_important: "Что нужно сделать:",
+      sybil_step_1: "Лист бумаги с надписью «VIRUS VIP» и сегодняшней датой.",
+      sybil_step_2: "Селфи, где чётко видны лицо и надпись.",
+      sybil_step_3: "Загрузите фото (JPG/PNG, до 10 МБ).",
       sybil_done: "✅ Anti-Sybil: пройдено",
       sybil_pending: "Anti-Sybil на проверке",
       sybil_rejected: "Anti-Sybil отклонён. Отправьте повторно.",
@@ -534,7 +537,10 @@
       chat_welcome: "Here you can write to your team partners and sponsor.",
       referral: "Referral",
       sybil_title: "1. Anti-Sybil verification",
-      sybil_desc: "Take a selfie with a paper that says 'VIRUS VIP' and today's date. Face and text must be clearly visible.",
+      sybil_important: "What to do:",
+      sybil_step_1: "A paper with 'VIRUS VIP' and today's date.",
+      sybil_step_2: "A selfie where your face and the text are clearly visible.",
+      sybil_step_3: "Upload the photo (JPG/PNG, up to 10 MB).",
       sybil_done: "✅ Anti-Sybil: passed",
       sybil_pending: "Anti-Sybil on review",
       sybil_rejected: "Anti-Sybil rejected. Please resubmit.",
@@ -1005,16 +1011,21 @@
       if (antiSybilVerified) {
         html += `<div class="vip-step"><div class="vip-step-title done">${t('sybil_done')}</div></div>`;
       } else {
-        html += '<div class="vip-step">';
-        html += `<div class="vip-step-title">${t('sybil_title')}</div>`;
-        html += `<p class="vip-status">${t('sybil_desc')}</p>`;
+        html += '<div class="vip-step" style="border-left: 4px solid #f59e0b; background: #fffbeb;">';
+        html += `<div class="vip-step-title" style="color: #b45309; font-size: 14px;">⚠️ ${t('sybil_title')}</div>`;
+        html += `<p style="font-size: 13px; color: #92400e; font-weight: 600; margin: 8px 0;">${t('sybil_important')}</p>`;
+        html += '<ul style="font-size: 12px; color: #78350f; line-height: 1.6; margin: 0 0 10px 18px; padding: 0;">';
+        html += `<li>${t('sybil_step_1')}</li>`;
+        html += `<li>${t('sybil_step_2')}</li>`;
+        html += `<li>${t('sybil_step_3')}</li>`;
+        html += '</ul>';
         html += '<input type="file" id="sybil-file" accept="image/*" style="margin-bottom:8px;">';
         html += `<button class="btn btn-blue" style="margin-top:8px;padding:10px;font-size:13px;" onclick="submitSybil()">${t('sybil_send')}</button>`;
         html += '</div>';
         body.innerHTML = html;
         return;
       }
-
+      
       // VIP активен? (показываем статус, но НЕ скрываем задания)
       if (isActive) {
         html += '<div class="vip-step">';
