@@ -153,6 +153,11 @@
   .modal-broadcast { background: linear-gradient(135deg, #2196f3, #1565c0); color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-weight: 700; cursor: pointer; font-size: 14px; letter-spacing: 0.5px; box-shadow: 0 4px 14px rgba(33,150,243,0.45); transition: all 0.2s; width: 100%; }
   .modal-broadcast:hover { background: linear-gradient(135deg, #1976d2, #0d47a1); box-shadow: 0 6px 20px rgba(33,150,243,0.65); transform: translateY(-1px); }
   .modal-broadcast:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .broadcast-sep { text-align: center; font-size: 11px; color: #9ca3af; margin: 2px 0; position: relative; }
+  .broadcast-sep::before, .broadcast-sep::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: #e5e7eb; }
+  .broadcast-sep::before { left: 0; }
+  .broadcast-sep::after { right: 0; }
+  .broadcast-hint { text-align: center; font-size: 10px; color: #9ca3af; margin-top: 2px; }
   .modal-input-row { display: flex; gap: 8px; flex-wrap: wrap; box-sizing: border-box; }
   .modal-input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 20px; font-size: 14px; outline: none; box-sizing: border-box; }
   .modal-input:focus { border-color: #2196f3; }
@@ -369,7 +374,9 @@
         <input type="text" class="modal-input" id="chat-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendChatMessage()">
         <button class="modal-send" onclick="sendChatMessage()">➤</button>
       </div>
+            <div class="broadcast-sep" id="broadcast-sep" style="display:none;">или</div>
       <button class="modal-broadcast" id="btn-broadcast" onclick="sendBroadcastToReferrals()" style="display:none;">📢 Отправить всем рефералам</button>
+      <div class="broadcast-hint" id="broadcast-hint" style="display:none;">(массовая рассылка всем вашим рефералам)</div>
     </div>
   </div>
 </div>
@@ -468,6 +475,9 @@
       chat_welcome: "Здесь вы можете писать своим партнёрам по команде и спонсору.",
       referral: "Реферал",
       sybil_title: "1. Anti-Sybil верификация",
+      broadcast_btn: "📢 Отправить всем рефералам",
+      broadcast_or: "или",
+      broadcast_hint: "(массовая рассылка всем вашим рефералам)",
       sybil_important: "Что нужно сделать:",
       sybil_step_1: "Взять лист бумаги и написать: «VIRUS VIP» и сегодняшнюю дату.",
       sybil_step_2: "Сделать селфи, где чётко видны лицо и надпись.",
@@ -541,6 +551,9 @@
       chat_welcome: "Here you can write to your team partners and sponsor.",
       referral: "Referral",
       sybil_title: "1. Anti-Sybil verification",
+      broadcast_btn: "📢 Send to all referrals",
+      broadcast_or: "or",
+      broadcast_hint: "(mass mailing to all your referrals)",
       sybil_important: "What to do:",
       sybil_step_1: "Take a sheet of paper and write: 'VIRUS VIP' and today's date.",
       sybil_step_2: "Take a selfie where your face and the text are clearly visible.",
@@ -613,6 +626,9 @@
     document.getElementById('chat-title').textContent = t('chat');
     document.getElementById('lbl-vip-request').textContent = t('vip_request');
     document.getElementById('chat-input').placeholder = currentLang === 'ru' ? 'Написать сообщение...' : 'Type a message...';
+    const bBcast = document.getElementById('btn-broadcast'); if (bBcast) bBcast.textContent = t('broadcast_btn');
+    const bSep = document.getElementById('broadcast-sep'); if (bSep) bSep.textContent = t('broadcast_or');
+    const bHint = document.getElementById('broadcast-hint'); if (bHint) bHint.textContent = t('broadcast_hint');
     if (userInfo) renderAll();
   }
 
@@ -1398,6 +1414,8 @@
     
     const bcastBtn = document.getElementById('btn-broadcast');
     if (bcastBtn) bcastBtn.style.display = 'block';
+    const bSep = document.getElementById('broadcast-sep'); if (bSep) bSep.style.display = 'block';
+    const bHint = document.getElementById('broadcast-hint'); if (bHint) bHint.style.display = 'block';
        
     loadChatHistory(partnerWallet);
   }
@@ -1411,8 +1429,10 @@
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
-        const bcastBtn = document.getElementById('btn-broadcast');
+    const bcastBtn = document.getElementById('btn-broadcast');
     if (bcastBtn) bcastBtn.style.display = 'none';
+    const bSep = document.getElementById('broadcast-sep'); if (bSep) bSep.style.display = 'none';
+    const bHint = document.getElementById('broadcast-hint'); if (bHint) bHint.style.display = 'none';
 
     try {
       const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin?walletAddress=' + userAddress);
