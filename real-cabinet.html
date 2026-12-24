@@ -967,6 +967,84 @@
     }
   }
 
+  function openWithdrawModal() {
+    const matrixBalance = BigInt(userInfo[3]);
+    const poolBalance = BigInt(userInfo[4]);
+    const matrixVal = Number(matrixBalance) / 1e18;
+    const poolVal = Number(poolBalance) / 1e18;
+    const isVip = vipInfo[4] && Number(vipInfo[3]) > 0;
+    const currentPacket = Number(userInfo[0]) / 1e18;
+    const pctMap = { 50: 50, 100: 60, 150: 70, 200: 80, 250: 90 };
+    const matrixPct = pctMap[currentPacket] || 50;
+
+    const body = document.getElementById('withdraw-modal-body');
+    let html = '';
+
+    if (matrixVal >= 10) {
+      html += `<div class="vip-step">
+        <div class="vip-step-title">${currentLang === 'ru' ? 'Матричный баланс' : 'Matrix balance'}: ${matrixVal.toFixed(2)} USDT</div>
+        <p class="vip-status">${currentLang === 'ru' ? 'На кошелёк: ' : 'To wallet: '}${(matrixVal * matrixPct / 100).toFixed(2)} USDT (${matrixPct}%)</p>
+        <button class="btn btn-blue" style="padding:10px;font-size:13px;" onclick="handleClaimMatrix()">${currentLang === 'ru' ? 'Вывести матричный' : 'Claim matrix'}</button>
+      </div>`;
+    }
+    if (poolVal >= 10 && isVip) {
+      html += `<div class="vip-step">
+        <div class="vip-step-title">${currentLang === 'ru' ? 'Баланс пула' : 'Pool balance'}: ${poolVal.toFixed(2)} USDT</div>
+        <p class="vip-status">${currentLang === 'ru' ? 'На кошелёк: ' : 'To wallet: '}${(poolVal * 0.9).toFixed(2)} USDT (90%)</p>
+        <button class="btn btn-blue" style="padding:10px;font-size:13px;" onclick="handleClaimPool()">${currentLang === 'ru' ? 'Вывести пул' : 'Claim pool'}</button>
+      </div>`;
+    }
+    if ((matrixVal >= 10) || (poolVal >= 10 && isVip)) {
+      html += `<div class="vip-step">
+        <div class="vip-step-title">${currentLang === 'ru' ? 'Вывести всё' : 'Claim all'}</div>
+        <p class="vip-status">${currentLang === 'ru' ? 'Матричный + Пул (каждый со своим %)' : 'Matrix + Pool (each with its %)'}</p>
+        <button class="btn btn-green" style="padding:10px;font-size:13px;" onclick="handleClaimAll()">${currentLang === 'ru' ? 'Вывести всё' : 'Claim all'}</button>
+      </div>`;
+    }
+    if (!html) {
+      html = `<p class="vip-status">${currentLang === 'ru' ? 'Нет доступных балансов (минимум 10 USDT)' : 'No available balances (min 10 USDT)'}</p>`;
+    }
+
+    body.innerHTML = html;
+    document.getElementById('withdraw-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeWithdrawModal() {
+    document.getElementById('withdraw-modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  async function handleClaimMatrix() {
+    if (!signer) return showAlert('error', 'Кошелёк не подключён');
+    closeWithdrawModal();
+    try {
+      showAlert('info', 'Подтвердите вывод в MetaMask');
+      const virusContract = new ethers.Contract(VIRUS_MLM_TESTNET, VIRUS_MLM_ABI, signer);
+      const tx = await virusContract.claimMatrix();
+      await tx.wait();
+      showAlert('success', 'Матричный баланс выведен!');
+      await loadAllData();
+    } catch (e) {
+      showAlert('error', 'Ошибка: ' + (e.reason || e.message));
+    }
+  }
+
+  async function handleClaimPool() {
+    if (!signer) return showAlert('error', 'Кошелёк не подключён');
+    closeWithdrawModal();
+    try {
+      showAlert('info', 'Подтвердите вывод в MetaMask');
+      const virusContract = new ethers.Contract(VIRUS_MLM_TESTNET, VIRUS_MLM_ABI, signer);
+      const tx = await virusContract.claimPool();
+      await tx.wait();
+      showAlert('success', 'Баланс пула выведен!');
+      await loadAllData();
+    } catch (e) {
+      showAlert('error', 'Ошибка: ' + (e.reason || e.message));
+    }
+  }
+
   async function handleClaimAll() {
     if (!signer) return showAlert('error', 'Кошелёк не подключён');
 
