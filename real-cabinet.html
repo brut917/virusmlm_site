@@ -307,7 +307,7 @@
           <div class="withdraw-icon">₮</div>
           <div class="withdraw-text"><span id="lbl-bal-withdraw">Доступно к выводу:</span> <b id="withdraw-total">$0.00</b></div>
         </div>
-        <button class="withdraw-btn" id="btn-withdraw" onclick="handleClaimAll()">ВЫВОД</button>
+        <button class="withdraw-btn" id="btn-withdraw" onclick="openWithdrawModal()">ВЫВОД</button>
       </div>
       <div class="withdraw-detail">
         <div class="split-item">
@@ -381,6 +381,19 @@
   </div>
 </div>
 
+<!-- МОДАЛЬНОЕ ОКНО: ВЫВОД -->
+<div class="modal-overlay" id="withdraw-modal">
+  <div class="modal-content" style="height: auto; max-height: 90vh;">
+    <div class="modal-header">
+      <div class="modal-title" id="lbl-withdraw-title">Вывод средств</div>
+      <button class="modal-close" onclick="closeWithdrawModal()">×</button>
+    </div>
+    <div class="modal-body" id="withdraw-modal-body">
+      <!-- Опции вывода -->
+    </div>
+  </div>
+</div>
+ 
 <!-- МОДАЛЬНОЕ ОКНО: VIP -->
 <div class="modal-overlay" id="vip-modal">
   <div class="modal-content">
@@ -419,6 +432,8 @@
     'function getMatrixNode(uint256 _nodeId) view returns (address user, uint256 parent, uint256 leftChild, uint256 rightChild, uint256 depth, uint256 leftCount, uint256 rightCount)',
     'function activatePacket(uint256 _packetIndex)',
     'function claimAll()',
+    'function claimMatrix()',
+    'function claimPool()',
     'function requestVip(uint256 _starLevel)'
   ];
 
