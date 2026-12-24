@@ -109,7 +109,13 @@
   // ============================================
   
   async function getAdminMessages() {
-    return request('GET', '/api/v1/messages/admin');
+    return request('GET', '/api/v1/messages/admin-messages');
+  }
+  async function getAdminMessagesUnread() {
+    return request('GET', '/api/v1/messages/admin-messages/unread');
+  }
+  async function markAdminMessagesRead() {
+    return request('POST', '/api/v1/messages/admin-messages/mark-read');
   }
 
   async function broadcastMessage(text) {
@@ -131,7 +137,7 @@
     getMe, getMatrix, getReferrals, getPayouts, activatePacket, donate,
     getPoolInfo,
     sendMessage, getChat, getUnreadCount,
-    getAdminMessages, broadcastMessage,
+    getAdminMessages, getAdminMessagesUnread, markAdminMessagesRead, broadcastMessage,
     requestVip, verifySybil,
     request
   };
