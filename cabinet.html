@@ -1050,6 +1050,24 @@
       
       let html = `<div class="welcome-msg">${t('welcome_chat')}</div>`;
 
+           // Администрация (сообщения от админа)
+      let adminUnread = 0;
+      try {
+        const au = await fetch(`${API_BASE}/messages/admin-messages/unread`, { headers: { 'Authorization': 'Bearer ' + api.getToken() } });
+        const aud = await au.json();
+        adminUnread = aud?.data?.unreadCount || 0;
+      } catch (e) {}
+      html += `<div class="ref-item" id="ref-item-admin" onclick="openAdminChatModal()">
+        <div>
+          <div class="ref-virid" style="color:#b28704;">${t('admin_label')}</div>
+          <div class="ref-packet">${t('admin_chat_desc')}</div>
+        </div>
+        <div style="display:flex; align-items:center;">
+          <div class="ref-unread-dot" style="margin-right:10px; display:${adminUnread > 0 ? 'block' : 'none'};"></div>
+          <div style="color:#2196f3;">→</div>
+        </div>
+      </div>`;
+
       if (freshMe && freshMe.referrerId) {
         const isSponsorUnread = freshMe.sponsorUnreadCount > 0;
         let sponsorDot = isSponsorUnread ? `<div class="ref-unread-dot" style="margin-right: 10px;"></div>` : '';
@@ -1140,6 +1158,16 @@
 
     let html = `<div class="welcome-msg">${t('welcome_chat')}</div>`;
 
+    html += `<div class="ref-item" id="ref-item-admin" onclick="openAdminChatModal()">
+      <div>
+        <div class="ref-virid" style="color:#b28704;">${t('admin_label')}</div>
+        <div class="ref-packet">${t('admin_chat_desc')}</div>
+      </div>
+      <div style="display:flex; align-items:center;">
+        <div style="color:#2196f3;">→</div>
+      </div>
+    </div>`;
+
     if (freshMe && freshMe.referrerId) {
       const isSponsorUnread = Number(freshMe.sponsorUnreadCount) > 0;
       let sponsorDot = isSponsorUnread ? `<div class="ref-unread-dot" style="margin-right: 10px;"></div>` : '';
@@ -1177,6 +1205,36 @@
     body.innerHTML = html;
   }
 
+  async function openAdminChatModal() {
+    isAdminChat = true;
+    chatPartnerId = 'admin';
+    document.getElementById('ref-list-modal').classList.remove('active');
+    document.getElementById('chat-title').textContent = t('admin_label');
+    document.getElementById('chat-modal').classList.add('active');
+    document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">' + t('loading_history') + '</div>';
+    document.getElementById('chat-input').disabled = true;
+    const inputRow = document.querySelector('.modal-input-row');
+    if (inputRow) inputRow.style.display = 'none';
+    document.getElementById('btn-broadcast').style.display = 'none';
+    try {
+      const res = await fetch(`${API_BASE}/messages/admin-messages`, { headers: { 'Authorization': 'Bearer ' + api.getToken() } });
+      const data = await res.json();
+      const body = document.getElementById('chat-body');
+      if (!data.success || !data.data || data.data.length === 0) {
+        body.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">' + t('no_messages') + '</div>';
+      } else {
+        body.innerHTML = data.data.map(msg => {
+          const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          return `<div class="msg-bubble admin">${escapeHtml(msg.text)}<span class="msg-time">${time}</span></div>`;
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+      }
+      await fetch(`${API_BASE}/messages/admin-messages/mark-read`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + api.getToken() } });
+    } catch (e) {
+      document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#ef4444;padding:20px;">' + t('error_history') + '</div>';
+    }
+  }
+ 
   async function loadChatHistory() {
     try {
       const messages = await api.getChat(chatPartnerId);
