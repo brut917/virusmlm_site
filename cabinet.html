@@ -1050,7 +1050,7 @@
       
       let html = `<div class="welcome-msg">${t('welcome_chat')}</div>`;
 
-           // Администрация (сообщения от админа)
+      // Администрация (сообщения от админа)
       let adminUnread = 0;
       try {
         const au = await fetch(`${API_BASE}/messages/admin-messages/unread`, { headers: { 'Authorization': 'Bearer ' + api.getToken() } });
@@ -1132,6 +1132,8 @@
     document.getElementById('chat-modal').classList.add('active');
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">' + t('loading_history') + '</div>';
     document.getElementById('chat-input').disabled = false;
+    const inputRow = document.querySelector('.modal-input-row');
+    if (inputRow) inputRow.style.display = 'flex';
     document.getElementById('btn-broadcast').style.display = 'block';
     
     await loadChatHistory();
