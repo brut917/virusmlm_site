@@ -1053,9 +1053,8 @@
       // Администрация (сообщения от админа)
       let adminUnread = 0;
       try {
-        const au = await fetch(`${API_BASE}/messages/admin-messages/unread`, { headers: { 'Authorization': 'Bearer ' + api.getToken() } });
-        const aud = await au.json();
-        adminUnread = aud?.data?.unreadCount || 0;
+        const aud = await api.getAdminMessagesUnread();
+        adminUnread = aud?.unreadCount || 0;
       } catch (e) {}
       html += `<div class="ref-item" id="ref-item-admin" onclick="openAdminChatModal()">
         <div>
