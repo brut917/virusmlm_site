@@ -1248,12 +1248,7 @@
       body.innerHTML = messages.map(msg => {
         const isMine = Number(msg.sender_id) === Number(userData.id);
         const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return `
-          <div class="msg-bubble ${isMine ? 'my' : 'their'}">
-            ${escapeHtml(msg.text)}
-            <span class="msg-time">${time}</span>
-          </div>
-        `;
+        return `<div class="msg-bubble ${isMine ? 'my' : 'their'}">${escapeHtml(msg.text)}<span class="msg-time">${time}</span></div>`;
       }).join('');
 
       body.scrollTop = body.scrollHeight;
