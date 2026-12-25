@@ -115,7 +115,7 @@
     return request('GET', '/api/v1/messages/admin-messages/unread');
   }
   async function markAdminMessagesRead() {
-    return request('POST', '/api/v1/messages/admin-messages/mark-read');
+    return request('POST', '/api/v1/messages/admin-messages/mark-read', {});
   }
 
   async function broadcastMessage(text) {
