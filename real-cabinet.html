@@ -1572,12 +1572,7 @@
       body.innerHTML = data.data.map(msg => {
         const isMine = msg.sender_wallet.toLowerCase() === userAddress.toLowerCase();
         const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return `
-          <div class="msg-bubble ${isMine ? 'my' : 'their'}">
-            ${escapeHtml(msg.text)}
-            <span class="msg-time">${time}</span>
-          </div>
-        `;
+        return `<div class="msg-bubble ${isMine ? 'my' : 'their'}">${escapeHtml(msg.text)}<span class="msg-time">${time}</span></div>`;
       }).join('');
 
       body.scrollTop = body.scrollHeight;
