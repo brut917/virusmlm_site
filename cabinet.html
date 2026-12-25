@@ -1219,19 +1219,18 @@
     if (inputRow) inputRow.style.display = 'none';
     document.getElementById('btn-broadcast').style.display = 'none';
     try {
-      const res = await fetch(`${API_BASE}/messages/admin-messages`, { headers: { 'Authorization': 'Bearer ' + api.getToken() } });
-      const data = await res.json();
+      const messages = await api.getAdminMessages();
       const body = document.getElementById('chat-body');
-      if (!data.success || !data.data || data.data.length === 0) {
+      if (!messages || messages.length === 0) {
         body.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">' + t('no_messages') + '</div>';
       } else {
-        body.innerHTML = data.data.map(msg => {
+        body.innerHTML = messages.map(msg => {
           const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           return `<div class="msg-bubble admin">${escapeHtml(msg.text)}<span class="msg-time">${time}</span></div>`;
         }).join('');
         body.scrollTop = body.scrollHeight;
       }
-      await fetch(`${API_BASE}/messages/admin-messages/mark-read`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + api.getToken() } });
+      await api.markAdminMessagesRead();
     } catch (e) {
       document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#ef4444;padding:20px;">' + t('error_history') + '</div>';
     }
