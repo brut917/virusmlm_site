@@ -1503,6 +1503,10 @@
     document.getElementById('ref-list-modal').classList.remove('active');
     document.getElementById('chat-title').textContent = t('chat') + ' ' + partnerName;
     document.getElementById('chat-modal').classList.add('active');
+
+    const inputRow = document.getElementById('chat-input-row');
+    if (inputRow) inputRow.style.display = 'flex';
+   
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
     
     const bcastBtn = document.getElementById('btn-broadcast');
@@ -1513,15 +1517,19 @@
     loadChatHistory(partnerWallet);
   }
 
-  async function openAdminChatModal() {
+ async function openAdminChatModal() {
     isAdminChat = true;
     currentPartnerId = 'admin';
-    
+
     document.getElementById('ref-list-modal').classList.remove('active');
     document.getElementById('chat-title').textContent = t('admin');
     document.getElementById('chat-modal').classList.add('active');
+
+    const inputRow = document.getElementById('chat-input-row');
+    if (inputRow) inputRow.style.display = 'none';
+
     document.getElementById('chat-body').innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Загрузка...</div>';
-    
+
     const bcastBtn = document.getElementById('btn-broadcast');
     if (bcastBtn) bcastBtn.style.display = 'none';
     const bSep = document.getElementById('broadcast-sep'); if (bSep) bSep.style.display = 'none';
@@ -1530,7 +1538,7 @@
     try {
       const res = await fetch('https://api.virusmlm.com/api/v1/real/messages/admin?walletAddress=' + userAddress);
       const data = await res.json();
-      
+
       const body = document.getElementById('chat-body');
       if (!data.success || data.data.length === 0) {
         body.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">Нет сообщений от администрации</div>';
@@ -1547,7 +1555,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ walletAddress: userAddress })
       });
-      
+
       const dot = document.getElementById('admin-unread-dot');
       if (dot) dot.style.display = 'none';
 
