@@ -821,6 +821,12 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function linkify(text) {
+    if (!text) return '';
+    const escaped = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#1d4ed8; text-decoration:underline;">$1</a>');
+  }
+ 
   function getVipLevel(packet) {
     if (!packet || packet < 50) return 0;
     return Math.floor(packet / 50);
@@ -1225,7 +1231,7 @@
       } else {
         body.innerHTML = messages.map(msg => {
           const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          return `<div class="msg-bubble admin">${escapeHtml(msg.text)}<span class="msg-time">${time}</span></div>`;
+          return `<div class="msg-bubble admin">${linkify(msg.text)}<span class="msg-time">${time}</span></div>`;
         }).join('');
         body.scrollTop = body.scrollHeight;
       }
