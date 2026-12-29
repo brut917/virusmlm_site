@@ -501,6 +501,8 @@
       sybil_pending: "Anti-Sybil на проверке",
       sybil_rejected: "Anti-Sybil отклонён. Отправьте повторно.",
       sybil_send: "Отправить на проверку",
+      cooldown_vip: "Повторная заявка возможна через 7 дней после отказа",
+      cooldown_sybil: "Повторная верификация возможна через 7 дней после отказа",
       vip_active: "✅ VIP активен",
       vip_days: "Осталось:",
       vip_days_short: "дн.",
@@ -577,6 +579,8 @@
       sybil_pending: "Anti-Sybil on review",
       sybil_rejected: "Anti-Sybil rejected. Please resubmit.",
       sybil_send: "Send for review",
+      cooldown_vip: "You can reapply 7 days after rejection",
+      cooldown_sybil: "You can re-verify 7 days after rejection",
       vip_active: "✅ VIP active",
       vip_days: "Left:",
       vip_days_short: "days",
@@ -1333,7 +1337,11 @@
         alert(t('task_sent'));
         closeVipModal();
       } else {
-        alert(t('task_error') + ': ' + (data.error?.message || 'Unknown'));
+        if (data.error?.code === 'COOLDOWN_VIP') {
+          alert(t('cooldown_vip'));
+        } else {
+          alert(t('task_error') + ': ' + (data.error?.message || 'Unknown'));
+        }
       }
     } catch (e) {
       alert(t('task_error') + ': ' + e.message);
@@ -1396,7 +1404,11 @@
         alert(currentLang === 'ru' ? '✅ Заявка отправлена на проверку' : '✅ Request submitted for review');
         loadVipModal();
       } else {
-        alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
+        if (verifyData.error?.code === 'COOLDOWN_SYBIL') {
+          alert(t('cooldown_sybil'));
+        } else {
+          alert('Ошибка: ' + (verifyData.error?.message || 'Unknown'));
+        }
       }
     } catch (e) {
       alert('Ошибка: ' + e.message);
