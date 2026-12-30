@@ -210,6 +210,7 @@
     .offer-title { font-size: 14px; }
   }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 </head>
 <body>
 
@@ -540,7 +541,13 @@
       error_too_many_attempts: "Слишком много попыток. Запросите новый код.",
       error_sponsor_not_found: "Спонсор не найден. Проверьте реферальную ссылку.",
       error_register: "Ошибка регистрации. Попробуйте позже.",
-      error_captcha_page: "Ошибка капчи. Обновите страницу."
+      error_captcha_page: "Ошибка капчи. Обновите страницу.",
+      donate_text: 'Поддержать развитие Virus MLM — вы можете сделать добровольный донат в <b>пул ликвидности</b> (общий фонд, из которого ежедневно распределяются вознаграждения между VIP-участниками 1★–5★) → <a onclick="openDonateModal()" style="color:#2196f3;cursor:pointer;text-decoration:underline;">Поддержать платформу (донат)</a>. Донат — это не инвестиция и не обязывает вас ни к чему. Это способ поддержать платформу и усилить пул для всех участников.',
+      donate_modal_title: 'Поддержать платформу (донат)',
+      donate_instruction: '1. Подключите MetaMask. 2. Укажите сумму (мин. 1 USDT). 3. Подтвердите approve (разрешение). 4. Подтвердите донат.',
+      donate_connect: 'Подключить MetaMask',
+      donate_amount_label: 'Сумма (USDT, мин. 1):',
+      donate_send: 'Отправить донат'
     },
     en: {
       subtitle: "Registration by invitation",
@@ -573,10 +580,69 @@
       error_too_many_attempts: "Too many attempts. Request a new code.",
       error_sponsor_not_found: "Sponsor not found. Check referral link.",
       error_register: "Registration error. Try again later.",
-      error_captcha_page: "Captcha error. Refresh the page."
+      error_captcha_page: "Captcha error. Refresh the page.",
+      donate_text: 'Support Virus MLM — you can make a voluntary donation to the <b>liquidity pool</b> (a common fund from which rewards are distributed daily among VIP participants 1★–5★) → <a onclick="openDonateModal()" style="color:#2196f3;cursor:pointer;text-decoration:underline;">Support the platform (donate)</a>. A donation is not an investment and does not obligate you to anything. It is a way to support the platform and strengthen the pool for all participants.',
+      donate_modal_title: 'Support the platform (donate)',
+      donate_instruction: '1. Connect MetaMask. 2. Enter amount (min 1 USDT). 3. Confirm approve. 4. Confirm donation.',
+      donate_connect: 'Connect MetaMask',
+      donate_amount_label: 'Amount (USDT, min 1):',
+      donate_send: 'Send donation'
     },
   };
 
+   // ====== ДОНАТ ======
+  function openDonateModal() {
+    document.getElementById('donate-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('donate-error').style.display = 'none';
+    document.getElementById('donate-success').style.display = 'none';
+  }
+  function closeDonateModal() {
+    document.getElementById('donate-modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  async function connectDonateWallet() {
+    if (!window.ethereum) return alert('MetaMask не найден');
+    try {
+      donateProvider = new ethers.BrowserProvider(window.ethereum);
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      donateAddress = accounts[0];
+      const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+      if (chainId !== '0x61') {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x61' }] });
+      }
+      donateSigner = await donateProvider.getSigner();
+      document.getElementById('btn-donate-connect').textContent = donateAddress.slice(0, 6) + '...' + donateAddress.slice(-4) + ' (подключено)';
+      document.getElementById('btn-donate-connect').disabled = true;
+      document.getElementById('btn-donate-send').disabled = false;
+    } catch (e) {
+      document.getElementById('donate-error').textContent = 'Ошибка подключения: ' + (e.message || e);
+      document.getElementById('donate-error').style.display = 'block';
+    }
+  }
+  async function handleDonate() {
+    const errEl = document.getElementById('donate-error');
+    const sucEl = document.getElementById('donate-success');
+    errEl.style.display = 'none'; sucEl.style.display = 'none';
+    if (!donateSigner) { errEl.textContent = 'Подключите MetaMask'; errEl.style.display = 'block'; return; }
+    const amount = parseFloat(document.getElementById('donate-amount').value);
+    if (isNaN(amount) || amount < 1) { errEl.textContent = 'Минимум 1 USDT'; errEl.style.display = 'block'; return; }
+    const amountWei = BigInt(Math.round(amount * 1e6)) * 1000000000000n; // amount * 1e18
+    try {
+      const usdt = new ethers.Contract(DONATE_USDT, DONATE_USDT_ABI, donateSigner);
+      const approveTx = await usdt.approve(DONATE_CONTRACT, amountWei.toString());
+      await approveTx.wait();
+      const contract = new ethers.Contract(DONATE_CONTRACT, DONATE_CONTRACT_ABI, donateSigner);
+      const donateTx = await contract.donateToPool(amountWei.toString());
+      await donateTx.wait();
+      sucEl.textContent = 'Спасибо! Донат отправлен в пул: ' + amount + ' USDT';
+      sucEl.style.display = 'block';
+    } catch (e) {
+      errEl.textContent = 'Ошибка: ' + (e.reason || e.message || e);
+      errEl.style.display = 'block';
+    }
+  }
+ 
   let currentLang = 'ru';
 
   function setLang(lang) {
@@ -594,6 +660,18 @@
       '</a>' + 
       i18n[lang].offer_suffix;
     document.getElementById('notice-text').textContent = i18n[lang].notice;
+    const donateNotice = document.getElementById('donate-notice-text');
+    if (donateNotice) donateNotice.innerHTML = i18n[lang].donate_text;
+    const dmTitle = document.getElementById('donate-modal-title');
+    if (dmTitle) dmTitle.textContent = i18n[lang].donate_modal_title;
+    const dmInstr = document.getElementById('donate-instruction');
+    if (dmInstr) dmInstr.textContent = i18n[lang].donate_instruction;
+    const dmConn = document.getElementById('btn-donate-connect');
+    if (dmConn) dmConn.textContent = i18n[lang].donate_connect;
+    const dmLbl = document.getElementById('donate-amount-label');
+    if (dmLbl) dmLbl.textContent = i18n[lang].donate_amount_label;
+    const dmSend = document.getElementById('btn-donate-send');
+    if (dmSend) dmSend.textContent = i18n[lang].donate_send;
     document.getElementById('login-link-container').innerHTML = i18n[lang].login_text;
     document.getElementById('offer-modal-title').textContent = i18n[lang].offer_modal_title;
     document.querySelector('.offer-footer button').textContent = i18n[lang].offer_accept;
