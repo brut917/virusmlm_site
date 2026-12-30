@@ -472,8 +472,8 @@
 
 <script>
   let turnstileToken = null;
-  const DONATE_USDT = '0x3a0C8fF4D3aB0Eaa69dA925C026fB2C2172eB517'; // testnet tUSDT
-  const DONATE_CONTRACT = '0x9aE8cb4c0915c9d44B004707A79EF79D7B2aB065'; // testnet
+  const DONATE_USDT = '0x55d398326f99059fF775485246999027B3197955'; // BSC mainnet USDT
+  const DONATE_CONTRACT = '0xB9A28A0FF8bC4796D930D1936Ec0E140306d5339'; // BSC mainnet
   const DONATE_USDT_ABI = ['function approve(address spender, uint256 amount) returns (bool)', 'function allowance(address owner, address spender) view returns (uint256)'];
   const DONATE_CONTRACT_ABI = ['function donateToPool(uint256 _amount) external'];
   let donateProvider = null, donateSigner = null, donateAddress = null;
@@ -608,9 +608,9 @@
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       donateAddress = accounts[0];
       const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-      if (chainId !== '0x61') {
-        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x61' }] });
-      }
+      if (chainId !== '0x38') {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+      } 
       donateSigner = await donateProvider.getSigner();
       document.getElementById('btn-donate-connect').textContent = donateAddress.slice(0, 6) + '...' + donateAddress.slice(-4) + ' (подключено)';
       document.getElementById('btn-donate-connect').disabled = true;
