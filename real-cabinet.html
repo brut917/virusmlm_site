@@ -408,22 +408,22 @@
 </div>
 
 <script>
-  const BSC_TESTNET = {
-    chainId: '0x61',
-    chainName: 'BSC Testnet',
-    nativeCurrency: { name: 'BNB', symbol: 'tBNB', decimals: 18 },
-    rpcUrls: ['https://data-seed-prebsc-1-s1.binance.org:8545/'],
-    blockExplorerUrls: ['https://testnet.bscscan.com/']
+  const BSC_TESTNET = { 
+    chainId: '0x38', 
+    chainName: 'BSC Mainnet', 
+    nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, 
+    rpcUrls: ['https://bsc-dataseed.binance.org/'], 
+    blockExplorerUrls: ['https://bscscan.com/'] 
   };
 
-  const USDT_TESTNET = '0x3a0C8fF4D3aB0Eaa69dA925C026fB2C2172eB517';
+  const USDT_TESTNET = '0x55d398326f99059fF775485246999027B3197955';
   const USDT_ABI = [
     'function balanceOf(address owner) view returns (uint256)',
     'function decimals() view returns (uint8)'
   ];
 
-  const VIRUS_MLM_TESTNET = '0x9aE8cb4c0915c9d44B004707A79EF79D7B2aB065';
-
+  const VIRUS_MLM_TESTNET = '0xB9A28A0FF8bC4796D930D1936Ec0E140306d5339';
+  
   const VIRUS_MLM_ABI = [
     'function getUserInfo(address _user) view returns (uint256 currentPacket, address referrer, uint256 placementId, uint256 matrixBalance, uint256 poolBalance, uint256 totalEarned)',
     'function getPoolInfo() view returns (uint256 poolBalance, uint256 nextDistributionTime, uint256[5] vipCounts, uint256[5] poolShares)',
