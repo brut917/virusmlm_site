@@ -471,6 +471,11 @@
 
 <script>
   let turnstileToken = null;
+  const DONATE_USDT = '0x3a0C8fF4D3aB0Eaa69dA925C026fB2C2172eB517'; // testnet tUSDT
+  const DONATE_CONTRACT = '0x9aE8cb4c0915c9d44B004707A79EF79D7B2aB065'; // testnet
+  const DONATE_USDT_ABI = ['function approve(address spender, uint256 amount) returns (bool)', 'function allowance(address owner, address spender) view returns (uint256)'];
+  const DONATE_CONTRACT_ABI = ['function donateToPool(uint256 _amount) external'];
+  let donateProvider = null, donateSigner = null, donateAddress = null;
   function onTurnstileSuccess(token) { turnstileToken = token; }
   function onTurnstileExpired() { turnstileToken = null; }
   function resetTurnstile() { turnstileToken = null; if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} } }
