@@ -392,36 +392,44 @@
     <div class="activate-box">
       <div class="activate-title" id="lbl-real-activation">⚡ АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА</div>
 
+      <!-- ШАГ 1: Подключение -->
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <div class="step-title" id="step-1-title">Подключить кошелёк</div>
-          <div class="step-desc" id="step-1-desc">Разрешить платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
-         <button class="step-btn" id="step-1-btn" onclick="actConnect()">ПОДКЛЮЧИТЬ METAMASK</button>
+          <div class="step-title" id="step-1-title">Подключить MetaMask</div>
+          <div class="step-desc" id="step-1-desc">Разрешите платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
+          <button class="step-btn" id="step-1-btn" onclick="actConnect()">ПОДКЛЮЧИТЬ METAMASK</button>
+          <div id="act-wallet-info" style="display:none; font-size:12px; color:#374151; margin-top:8px; line-height:1.6;">
+            <div>Адрес: <b id="act-addr">—</b></div>
+            <div>BNB: <b id="act-bnb">—</b></div>
+            <div>USDT: <b id="act-usdt">—</b></div>
+          </div>
         </div>
       </div>
 
+      <!-- ШАГ 2: Approve 750 USDT -->
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <div class="step-title" id="step-2-title">Регистрация под спонсора</div>
-          <div class="step-desc" id="step-2-desc">Укажите адрес кошелька вашего спонсора в системе Virus MLM.</div>
-          <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#9ca3af;" id="step-2-input">
-          <button class="step-btn" disabled id="step-2-btn" onclick="actRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+          <div class="step-title" id="step-2-title">Approve 750 USDT</div>
+          <div class="step-desc" id="step-2-desc"><b>⚠️ Важно:</b> Approve <b>не списывает</b> деньги. Это разрешение для контракта списать USDT при активации пакетов (50 + 100 + 150 + 200 + 250 = 750 USDT).</div>
+          <button class="step-btn" disabled id="step-2-btn" onclick="actApprove()">APPROVE 750 USDT</button>
         </div>
       </div>
 
+      <!-- ШАГ 3: Пакет 0 -->
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
           <div class="step-title" id="step-3-title">Активировать пакет 0 USDT</div>
-          <div class="step-desc" id="step-3-desc">Бесплатная регистрация в смарт-контракте (только газ BNB).</div>
-          <button class="step-btn" disabled id="step-3-btn">АКТИВИРОВАТЬ ПАКЕТ 0</button>
+          <div class="step-desc" id="step-3-desc">Укажите адрес кошелька вашего спонсора. Активация бесплатна (только газ). Сразу после подтверждения вы перейдёте в реальный кабинет.</div>
+          <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#1a1a1a;" id="step-3-input">
+          <button class="step-btn" disabled id="step-3-btn" onclick="actRegister()">АКТИВИРОВАТЬ ПАКЕТ 0</button>
         </div>
       </div>
 
       <div style="font-size:11px;color:#6b7280;text-align:center;margin-top:14px;line-height:1.5;" id="lbl-need-bnb">
-        Нужно: BNB для газа + 50 USDT BEP20 на кошельке.
+        Нужно: BNB для газа на кошельке.
       </div>
     </div>
 
