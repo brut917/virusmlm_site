@@ -397,7 +397,7 @@
         <div class="step-body">
           <div class="step-title" id="step-1-title">Подключить кошелёк</div>
           <div class="step-desc" id="step-1-desc">Разрешить платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
-          <button class="step-btn" disabled id="step-1-btn">ПОДКЛЮЧИТЬ METAMASK</button>
+         <button class="step-btn" id="step-1-btn" onclick="actConnect()">ПОДКЛЮЧИТЬ METAMASK</button>
         </div>
       </div>
 
@@ -407,7 +407,7 @@
           <div class="step-title" id="step-2-title">Регистрация под спонсора</div>
           <div class="step-desc" id="step-2-desc">Укажите адрес кошелька вашего спонсора в системе Virus MLM.</div>
           <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#9ca3af;" id="step-2-input">
-          <button class="step-btn" disabled id="step-2-btn">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+          <button class="step-btn" disabled id="step-2-btn" onclick="actRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
         </div>
       </div>
 
@@ -1391,7 +1391,41 @@
 
   document.querySelectorAll('.lang-menu button').forEach((b) => b.classList.remove('active'));
   document.getElementById('lang-' + currentLang).classList.add('active');
-  
+ 
+    // ====== АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА ======
+  async function actConnect() {
+    if (!window.ethereum) return alert('MetaMask не найден');
+    try {
+      actProvider = new ethers.BrowserProvider(window.ethereum);
+      const accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      actAddress = accs[0];
+      const cid = await window.ethereum.request({ method: 'eth_chainId' });
+      if (cid !== ACT_BSC.chainId) {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ACT_BSC.chainId }] });
+      }
+      actSigner = await actProvider.getSigner();
+      document.getElementById('step-1-btn').textContent = 'Подключено: ' + actAddress.slice(0,6) + '...';
+      document.getElementById('step-1-btn').disabled = true;
+      document.getElementById('step-2-input').disabled = false;
+      document.getElementById('step-2-btn').disabled = false;
+    } catch (e) { alert('Ошибка: ' + (e.message || e)); }
+  }
+
+  async function actRegister() {
+    if (!actSigner) return alert('Сначала подключите MetaMask');
+    const ref = document.getElementById('step-2-input').value.trim();
+    if (!ethers.isAddress(ref)) return alert('Некорректный адрес спонсора');
+    try {
+      const c = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actProvider);
+      const reg = await c.isUserRegistered(actAddress);
+      if (reg) { alert('Уже зарегистрирован'); window.location.href = 'real-cabinet.html'; return; }
+      const cw = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actSigner);
+      const tx = await cw.register(ref);
+      await tx.wait();
+      alert('Пакет 0 активирован!');
+      window.location.href = 'real-cabinet.html';
+    } catch (e) { alert('Ошибка: ' + (e.reason || e.message || e)); }
+  }
   loadCabinet();
 </script>
 
