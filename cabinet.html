@@ -1366,8 +1366,7 @@
   const ACT_CONTRACT = '0xB9A28A0FF8bC4796D930D1936Ec0E140306d5339';
   const ACT_USDT_ABI = ['function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function decimals() view returns (uint8)'];
   const ACT_CONTRACT_ABI = ['function isUserRegistered(address) view returns (bool)', 'function register(address _referrer)'];
-  let actProvider = null, actSigner = null, actAddress = null;
-
+  
   const actI18n = {
     ru: {
       t1: 'Подключить MetaMask', d1: 'Разрешите платформе работать с токеном USDT BEP20 на вашем кошельке.', b1: 'ПОДКЛЮЧИТЬ METAMASK', connecting: 'Подключение...', addr: 'Адрес', bnb: 'Баланс BNB', usdt: 'Баланс USDT',
