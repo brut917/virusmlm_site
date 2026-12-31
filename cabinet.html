@@ -1401,6 +1401,9 @@
   document.getElementById('lang-' + currentLang).classList.add('active');
  
     // ====== АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА ======
+  const ACT_APPROVE_AMOUNT = 750;
+  let actProvider = null, actSigner = null, actAddress = null;
+
   async function actConnect() {
     if (!window.ethereum) return alert('MetaMask не найден');
     try {
@@ -1409,20 +1412,60 @@
       actAddress = accs[0];
       const cid = await window.ethereum.request({ method: 'eth_chainId' });
       if (cid !== ACT_BSC.chainId) {
-        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ACT_BSC.chainId }] });
+        try {
+          await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ACT_BSC.chainId }] });
+        } catch (sw) {
+          if (sw.code === 4902) {
+            await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [ACT_BSC] });
+          } else { throw sw; }
+        }
       }
       actSigner = await actProvider.getSigner();
-      document.getElementById('step-1-btn').textContent = 'Подключено: ' + actAddress.slice(0,6) + '...';
+
+      // wallet info
+      document.getElementById('act-wallet-info').style.display = 'block';
+      document.getElementById('act-addr').textContent = actAddress.slice(0,6) + '...' + actAddress.slice(-4);
+      try {
+        const bnb = await actProvider.getBalance(actAddress);
+        document.getElementById('act-bnb').textContent = parseFloat(ethers.formatEther(bnb)).toFixed(4) + ' BNB';
+      } catch (e) { document.getElementById('act-bnb').textContent = '—'; }
+      try {
+        const usdt = new ethers.Contract(ACT_USDT, ACT_USDT_ABI, actProvider);
+        const bal = await usdt.balanceOf(actAddress);
+        document.getElementById('act-usdt').textContent = parseFloat(ethers.formatUnits(bal, 18)).toFixed(2) + ' USDT';
+      } catch (e) { document.getElementById('act-usdt').textContent = '—'; }
+
+      document.getElementById('step-1-btn').textContent = 'ПОДКЛЮЧЕНО';
       document.getElementById('step-1-btn').disabled = true;
-      document.getElementById('step-2-input').disabled = false;
       document.getElementById('step-2-btn').disabled = false;
     } catch (e) { alert('Ошибка: ' + (e.message || e)); }
   }
 
+  async function actApprove() {
+    if (!actSigner) return alert('Сначала подключите MetaMask');
+    const btn = document.getElementById('step-2-btn');
+    btn.disabled = true; btn.textContent = 'APPROVE...';
+    try {
+      const usdt = new ethers.Contract(ACT_USDT, ACT_USDT_ABI, actSigner);
+      const amountWei = ethers.parseUnits(ACT_APPROVE_AMOUNT.toString(), 18);
+      const tx = await usdt.approve(ACT_CONTRACT, amountWei);
+      await tx.wait();
+      alert('✅ Approve 750 USDT выполнен');
+      btn.textContent = 'APPROVE ГОТОВО';
+      document.getElementById('step-3-input').disabled = false;
+      document.getElementById('step-3-btn').disabled = false;
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'APPROVE 750 USDT';
+      alert('Ошибка: ' + (e.reason || e.message || e));
+    }
+  }
+
   async function actRegister() {
     if (!actSigner) return alert('Сначала подключите MetaMask');
-    const ref = document.getElementById('step-2-input').value.trim();
+    const ref = document.getElementById('step-3-input').value.trim();
     if (!ethers.isAddress(ref)) return alert('Некорректный адрес спонсора');
+    const btn = document.getElementById('step-3-btn');
+    btn.disabled = true; btn.textContent = 'АКТИВАЦИЯ...';
     try {
       const c = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actProvider);
       const reg = await c.isUserRegistered(actAddress);
@@ -1430,12 +1473,19 @@
       const cw = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actSigner);
       const tx = await cw.register(ref);
       await tx.wait();
-      alert('Пакет 0 активирован!');
+      alert('✅ Пакет 0 активирован! Переход в реальный кабинет...');
       window.location.href = 'real-cabinet.html';
-    } catch (e) { alert('Ошибка: ' + (e.reason || e.message || e)); }
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'АКТИВИРОВАТЬ ПАКЕТ 0';
+      let msg = e.reason || e.message || e;
+      if (msg.includes('Already registered')) msg = 'Уже зарегистрирован';
+      if (msg.includes('Invalid referrer')) msg = 'Неверный адрес спонсора';
+      alert('Ошибка: ' + msg);
+    }
   }
+   
   loadCabinet();
+   
 </script>
-
 </body>
 </html>
