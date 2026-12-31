@@ -397,7 +397,7 @@
         <div class="step-body">
           <div class="step-title" id="step-1-title">Подключить кошелёк</div>
           <div class="step-desc" id="step-1-desc">Разрешить платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
-          <button class="step-btn" disabled id="step-1-btn">ПОДКЛЮЧИТЬ METAMASK</button>
+         <button class="step-btn" id="step-1-btn" onclick="actConnect()">ПОДКЛЮЧИТЬ METAMASK</button>
         </div>
       </div>
 
@@ -407,7 +407,7 @@
           <div class="step-title" id="step-2-title">Регистрация под спонсора</div>
           <div class="step-desc" id="step-2-desc">Укажите адрес кошелька вашего спонсора в системе Virus MLM.</div>
           <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#9ca3af;" id="step-2-input">
-          <button class="step-btn" disabled id="step-2-btn">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+          <button class="step-btn" disabled id="step-2-btn" onclick="actRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
         </div>
       </div>
 
@@ -495,10 +495,16 @@
     </div>
   </div>
 </div>
-
 <script src="api.js"></script>
 
 <script>
+  const ACT_BSC = { chainId: '0x38', chainName: 'BSC Mainnet', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.binance.org/'], blockExplorerUrls: ['https://bscscan.com/'] };
+  const ACT_USDT = '0x55d398326f99059fF775485246999027B3197955';
+  const ACT_CONTRACT = '0xB9A28A0FF8bC4796D930D1936Ec0E140306d5339';
+  const ACT_USDT_ABI = ['function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)'];
+  const ACT_CONTRACT_ABI = ['function isUserRegistered(address) view returns (bool)', 'function register(address _referrer)'];
+  let actProvider = null, actSigner = null, actAddress = null;
+
   const i18n = {
     ru: {
       logout: "← Выйти",
@@ -1385,7 +1391,41 @@
 
   document.querySelectorAll('.lang-menu button').forEach((b) => b.classList.remove('active'));
   document.getElementById('lang-' + currentLang).classList.add('active');
-  
+ 
+    // ====== АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА ======
+  async function actConnect() {
+    if (!window.ethereum) return alert('MetaMask не найден');
+    try {
+      actProvider = new ethers.BrowserProvider(window.ethereum);
+      const accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      actAddress = accs[0];
+      const cid = await window.ethereum.request({ method: 'eth_chainId' });
+      if (cid !== ACT_BSC.chainId) {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ACT_BSC.chainId }] });
+      }
+      actSigner = await actProvider.getSigner();
+      document.getElementById('step-1-btn').textContent = 'Подключено: ' + actAddress.slice(0,6) + '...';
+      document.getElementById('step-1-btn').disabled = true;
+      document.getElementById('step-2-input').disabled = false;
+      document.getElementById('step-2-btn').disabled = false;
+    } catch (e) { alert('Ошибка: ' + (e.message || e)); }
+  }
+
+  async function actRegister() {
+    if (!actSigner) return alert('Сначала подключите MetaMask');
+    const ref = document.getElementById('step-2-input').value.trim();
+    if (!ethers.isAddress(ref)) return alert('Некорректный адрес спонсора');
+    try {
+      const c = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actProvider);
+      const reg = await c.isUserRegistered(actAddress);
+      if (reg) { alert('Уже зарегистрирован'); window.location.href = 'real-cabinet.html'; return; }
+      const cw = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actSigner);
+      const tx = await cw.register(ref);
+      await tx.wait();
+      alert('Пакет 0 активирован!');
+      window.location.href = 'real-cabinet.html';
+    } catch (e) { alert('Ошибка: ' + (e.reason || e.message || e)); }
+  }
   loadCabinet();
 </script>
 
