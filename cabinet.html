@@ -1402,8 +1402,7 @@
  
     // ====== АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА ======
   const ACT_APPROVE_AMOUNT = 750;
-  let actProvider = null, actSigner = null, actAddress = null;
-
+  
   async function actConnect() {
     if (!window.ethereum) return alert('MetaMask не найден');
     try {
