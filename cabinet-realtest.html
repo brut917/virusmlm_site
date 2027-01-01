@@ -692,6 +692,24 @@
       act_step_3_desc: "Укажите адрес кошелька вашего спонсора. Активация <b>бесплатна</b> (только газ). Сразу после подтверждения вы перейдёте в реальный кабинет.",
       act_referrer_input: "Адрес кошелька спонсора (0x...)",
       act_register_btn: "АКТИВИРОВАТЬ ПАКЕТ 0",
+      act_msg_connected: "✅ Кошелёк подключён. Шаг 2: Approve 750 USDT.",
+      act_msg_connect_error: "Ошибка подключения: ",
+      act_msg_wallet_not_connected: "❌ Кошелёк не подключён",
+      act_msg_confirm_approve: "🔐 Подтвердите в MetaMask разрешение на 750 USDT",
+      act_msg_waiting: "⏳ Ожидание подтверждения...",
+      act_msg_approved: "✅ Approve 750 USDT выполнен. Шаг 3: Активация пакета 0.",
+      act_msg_invalid_referrer: "❌ Некорректный адрес спонсора",
+      act_msg_already_registered: "✅ Кошелёк уже зарегистрирован. Переход в реальный кабинет...",
+      act_msg_confirm_register: "🔐 Подтвердите активацию пакета 0 в MetaMask",
+      act_msg_activated: "✅ Пакет 0 активирован! Переход в реальный кабинет...",
+      act_msg_error: "❌ Ошибка: ",
+      act_err_rejected: "Вы отклонили запрос в MetaMask",
+      act_err_no_accounts: "Не удалось получить адрес кошелька",
+      act_err_already_registered: "Кошелёк уже зарегистрирован",
+      act_err_invalid_referrer: "Неверный адрес спонсора (не зарегистрирован в контракте)",
+      act_err_unknown: "Произошла неизвестная ошибка. Проверьте MetaMask и попробуйте ещё раз.",
+      act_btn_approving: "APPROVE...",
+      act_btn_registering: "АКТИВАЦИЯ...",
             mm_hint: "⚠️ В браузере MetaMask русский ввод может не работать. Откройте сайт в обычном браузере (Chrome / Safari) для ввода на русском."
     },
     en: {
@@ -792,6 +810,24 @@
       act_step_3_desc: "Enter your sponsor's wallet address. Activation is <b>free</b> (only gas). After confirmation you will be redirected to the real cabinet.",
       act_referrer_input: "Sponsor's wallet address (0x...)",
       act_register_btn: "ACTIVATE PACKET 0",
+      act_msg_connected: "✅ Wallet connected. Step 2: Approve 750 USDT.",
+      act_msg_connect_error: "Connection error: ",
+      act_msg_wallet_not_connected: "❌ Wallet not connected",
+      act_msg_confirm_approve: "🔐 Confirm the permission for 750 USDT in MetaMask",
+      act_msg_waiting: "⏳ Waiting for confirmation...",
+      act_msg_approved: "✅ Approve 750 USDT completed. Step 3: Activate packet 0.",
+      act_msg_invalid_referrer: "❌ Invalid sponsor address",
+      act_msg_already_registered: "✅ Wallet already registered. Redirecting to the real cabinet...",
+      act_msg_confirm_register: "🔐 Confirm packet 0 activation in MetaMask",
+      act_msg_activated: "✅ Packet 0 activated! Redirecting to the real cabinet...",
+      act_msg_error: "❌ Error: ",
+      act_err_rejected: "You rejected the request in MetaMask",
+      act_err_no_accounts: "Unable to retrieve wallet address",
+      act_err_already_registered: "Wallet is already registered",
+      act_err_invalid_referrer: "Invalid sponsor address (not registered in the contract)",
+      act_err_unknown: "An unknown error occurred. Check MetaMask and try again.",
+      act_btn_approving: "APPROVE...",
+      act_btn_registering: "ACTIVATING...",
             mm_hint: "⚠️ In the MetaMask browser, Russian input may not work. Open the site in a regular browser (Chrome / Safari) to type in Russian."
     }
   };
@@ -1524,14 +1560,41 @@
     setText('lbl-referrer-input', 'act_referrer_input');
     setText('btn-register', 'act_register_btn');
   }
-
+ 
   function actShowAlert(type, message) {
-    const box = document.getElementById('act-alert-box');
-    if (!box) return;
-    box.innerHTML = `<div class="activation-alert ${type}">${message}</div>`;
-    setTimeout(() => { box.innerHTML = ''; }, 12000);
-  }
+     const box = document.getElementById('act-alert-box');
+     if (!box) return;
+     box.innerHTML = `<div class="activation-alert ${type}">${message}</div>`;
+     setTimeout(() => { box.innerHTML = ''; }, 12000);
+   }
 
+   function actGetErrorMessage(error) {
+    const message = String(error?.reason || error?.shortMessage || error?.message || '').toLowerCase();
+
+    if (
+      error?.code === 4001 ||
+      error?.code === 'ACTION_REJECTED' ||
+      message.includes('user rejected') ||
+      message === 'rejected'
+    ) {
+      return t('act_err_rejected');
+    }
+
+    if (message.includes('no accounts')) {
+      return t('act_err_no_accounts');
+    }
+
+    if (message.includes('already registered')) {
+      return t('act_err_already_registered');
+    }
+
+    if (message.includes('invalid referrer')) {
+      return t('act_err_invalid_referrer');
+    }
+
+    return t('act_err_unknown');
+  }
+ 
   function actCheckMetaMask() {
     if (typeof window.ethereum === 'undefined') {
       document.getElementById('no-metamask').style.display = 'block';
@@ -1596,12 +1659,12 @@
       actDoneStep(1);
       actActivateStep(2);
       document.getElementById('btn-approve').disabled = false;
-      actShowAlert('success', '✅ Кошелёк подключён. Шаг 2: Approve 750 USDT.');
+      actShowAlert('success', t('act_msg_connected'));
     } catch (error) {
       document.getElementById('connecting').style.display = 'none';
       btn.disabled = false;
       btn.textContent = t('act_connect');
-      actShowAlert('error', '❌ ' + (error.message || 'Ошибка подключения'));
+      actShowAlert('error', t('act_msg_connect_error') + actGetErrorMessage(error));
     }
   }
 
@@ -1627,18 +1690,18 @@
   }
 
   async function actApprove() {
-    if (!actSigner) return actShowAlert('error', '❌ Кошелёк не подключён');
+    if (!actSigner) return actShowAlert('error', t('act_msg_wallet_not_connected'));
     const btn = document.getElementById('btn-approve');
     btn.disabled = true;
-    btn.textContent = 'APPROVE...';
+    btn.textContent = t('act_btn_approving');
     try {
-      actShowAlert('info', '🔐 Подтвердите в MetaMask разрешение на 750 USDT');
+      actShowAlert('info', t('act_msg_confirm_approve'));
       const usdtContract = new ethers.Contract(ACT_USDT, ACT_USDT_ABI, actSigner);
       const amountWei = ethers.parseUnits(ACT_APPROVE_AMOUNT.toString(), 18);
       const tx = await usdtContract.approve(ACT_CONTRACT, amountWei);
-      actShowAlert('info', '⏳ Ожидание подтверждения...');
+      actShowAlert('info', t('act_msg_waiting'));
       await tx.wait();
-      actShowAlert('success', '✅ Approve 750 USDT выполнен. Шаг 3: Активация пакета 0.');
+      actShowAlert('success', t('act_msg_approved'));
       actDoneStep(2);
       btn.textContent = t('act_approve_btn');
       actActivateStep(3);
@@ -1647,42 +1710,39 @@
     } catch (e) {
       btn.disabled = false;
       btn.textContent = t('act_approve_btn');
-      actShowAlert('error', '❌ Ошибка: ' + (e.reason || e.message));
+      actShowAlert('error', t('act_msg_error') + actGetErrorMessage(e));
     }
   }
 
   async function actRegister() {
-    if (!actSigner) return actShowAlert('error', '❌ Кошелёк не подключён');
+    if (!actSigner) return actShowAlert('error', t('act_msg_wallet_not_connected'));
     const referrerInput = document.getElementById('input-referrer');
     const referrer = referrerInput.value.trim();
-    if (!ethers.isAddress(referrer)) return actShowAlert('error', '❌ Некорректный адрес спонсора');
+    if (!ethers.isAddress(referrer)) return actShowAlert('error', t('act_msg_invalid_referrer'));
 
     const btn = document.getElementById('btn-register');
     btn.disabled = true;
-    btn.textContent = 'АКТИВАЦИЯ...';
+    btn.textContent = t('act_btn_registering');
     try {
       const virusContract = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actProvider);
       const registered = await virusContract.isUserRegistered(actAddress);
       if (registered) {
-        actShowAlert('success', '✅ Кошелёк уже зарегистрирован. Переход в реальный кабинет...');
+        actShowAlert('success', t('act_msg_already_registered'));
         setTimeout(() => { window.location.href = 'real-cabinet.html'; }, 1500);
         return;
       }
-      actShowAlert('info', '🔐 Подтвердите активацию пакета 0 в MetaMask');
+      actShowAlert('info', t('act_msg_confirm_register'));
       const virusContractWithSigner = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actSigner);
       const tx = await virusContractWithSigner.register(referrer);
       actShowAlert('info', '⏳ Ожидание подтверждения...');
       await tx.wait();
-      actShowAlert('success', '✅ Пакет 0 активирован! Переход в реальный кабинет...');
+      actShowAlert('success', t('act_msg_activated'));
       actDoneStep(3);
       setTimeout(() => { window.location.href = 'real-cabinet.html'; }, 2000);
     } catch (e) {
       btn.disabled = false;
       btn.textContent = t('act_register_btn');
-      let msg = e.reason || e.message;
-      if (msg.includes('Already registered')) msg = 'Кошелёк уже зарегистрирован';
-      if (msg.includes('Invalid referrer')) msg = 'Неверный адрес спонсора (не зарегистрирован в контракте)';
-      actShowAlert('error', '❌ Ошибка: ' + msg);
+      actShowAlert('error', t('act_msg_error') + actGetErrorMessage(e));
     }
   }
 
