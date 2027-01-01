@@ -1530,7 +1530,6 @@
     if (!box) return;
     box.innerHTML = `<div class="activation-alert ${type}">${message}</div>`;
     setTimeout(() => { box.innerHTML = ''; }, 12000);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function actCheckMetaMask() {
