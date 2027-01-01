@@ -392,44 +392,36 @@
     <div class="activate-box">
       <div class="activate-title" id="lbl-real-activation">⚡ АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА</div>
 
-      <!-- ШАГ 1: Подключение -->
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <div class="step-title" id="step-1-title">Подключить MetaMask</div>
-          <div class="step-desc" id="step-1-desc">Разрешите платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
-          <button class="step-btn" id="step-1-btn" onclick="actConnect()">ПОДКЛЮЧИТЬ METAMASK</button>
-          <div id="act-wallet-info" style="display:none; font-size:12px; color:#374151; margin-top:8px; line-height:1.6;">
-            <div>Адрес: <b id="act-addr">—</b></div>
-            <div>BNB: <b id="act-bnb">—</b></div>
-            <div>USDT: <b id="act-usdt">—</b></div>
-          </div>
+          <div class="step-title" id="step-1-title">Подключить кошелёк</div>
+          <div class="step-desc" id="step-1-desc">Разрешить платформе работать с токеном USDT BEP20 на вашем кошельке.</div>
+          <button class="step-btn" disabled id="step-1-btn">ПОДКЛЮЧИТЬ METAMASK</button>
         </div>
       </div>
 
-      <!-- ШАГ 2: Approve 750 USDT -->
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <div class="step-title" id="step-2-title">Approve 750 USDT</div>
-          <div class="step-desc" id="step-2-desc"><b>⚠️ Важно:</b> Approve <b>не списывает</b> деньги. Это разрешение для контракта списать USDT при активации пакетов (50 + 100 + 150 + 200 + 250 = 750 USDT).</div>
-          <button class="step-btn" disabled id="step-2-btn" onclick="actApprove()">APPROVE 750 USDT</button>
+          <div class="step-title" id="step-2-title">Регистрация под спонсора</div>
+          <div class="step-desc" id="step-2-desc">Укажите адрес кошелька вашего спонсора в системе Virus MLM.</div>
+          <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#9ca3af;" id="step-2-input">
+          <button class="step-btn" disabled id="step-2-btn">ЗАРЕГИСТРИРОВАТЬСЯ</button>
         </div>
       </div>
 
-      <!-- ШАГ 3: Пакет 0 -->
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
           <div class="step-title" id="step-3-title">Активировать пакет 0 USDT</div>
-          <div class="step-desc" id="step-3-desc">Укажите адрес кошелька вашего спонсора. Активация бесплатна (только газ). Сразу после подтверждения вы перейдёте в реальный кабинет.</div>
-          <input type="text" placeholder="Адрес кошелька спонсора (0x...)" disabled style="width:100%;padding:10px;margin-top:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#1a1a1a;" id="step-3-input">
-          <button class="step-btn" disabled id="step-3-btn" onclick="actRegister()">АКТИВИРОВАТЬ ПАКЕТ 0</button>
+          <div class="step-desc" id="step-3-desc">Бесплатная регистрация в смарт-контракте (только газ BNB).</div>
+          <button class="step-btn" disabled id="step-3-btn">АКТИВИРОВАТЬ ПАКЕТ 0</button>
         </div>
       </div>
 
       <div style="font-size:11px;color:#6b7280;text-align:center;margin-top:14px;line-height:1.5;" id="lbl-need-bnb">
-        Нужно: BNB для газа на кошельке.
+        Нужно: BNB для газа + 50 USDT BEP20 на кошельке.
       </div>
     </div>
 
@@ -503,16 +495,10 @@
     </div>
   </div>
 </div>
+
 <script src="api.js"></script>
 
 <script>
-  const ACT_BSC = { chainId: '0x38', chainName: 'BSC Mainnet', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.binance.org/'], blockExplorerUrls: ['https://bscscan.com/'] };
-  const ACT_USDT = '0x55d398326f99059fF775485246999027B3197955';
-  const ACT_CONTRACT = '0xB9A28A0FF8bC4796D930D1936Ec0E140306d5339';
-  const ACT_USDT_ABI = ['function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)'];
-  const ACT_CONTRACT_ABI = ['function isUserRegistered(address) view returns (bool)', 'function register(address _referrer)'];
-  let actProvider = null, actSigner = null, actAddress = null;
-
   const i18n = {
     ru: {
       logout: "← Выйти",
@@ -1399,91 +1385,9 @@
 
   document.querySelectorAll('.lang-menu button').forEach((b) => b.classList.remove('active'));
   document.getElementById('lang-' + currentLang).classList.add('active');
- 
-    // ====== АКТИВАЦИЯ РЕАЛЬНОГО ПАКЕТА ======
-  const ACT_APPROVE_AMOUNT = 750;
   
-  async function actConnect() {
-    if (!window.ethereum) return alert('MetaMask не найден');
-    try {
-      actProvider = new ethers.BrowserProvider(window.ethereum);
-      const accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      actAddress = accs[0];
-      const cid = await window.ethereum.request({ method: 'eth_chainId' });
-      if (cid !== ACT_BSC.chainId) {
-        try {
-          await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ACT_BSC.chainId }] });
-        } catch (sw) {
-          if (sw.code === 4902) {
-            await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [ACT_BSC] });
-          } else { throw sw; }
-        }
-      }
-      actSigner = await actProvider.getSigner();
-
-      // wallet info
-      document.getElementById('act-wallet-info').style.display = 'block';
-      document.getElementById('act-addr').textContent = actAddress.slice(0,6) + '...' + actAddress.slice(-4);
-      try {
-        const bnb = await actProvider.getBalance(actAddress);
-        document.getElementById('act-bnb').textContent = parseFloat(ethers.formatEther(bnb)).toFixed(4) + ' BNB';
-      } catch (e) { document.getElementById('act-bnb').textContent = '—'; }
-      try {
-        const usdt = new ethers.Contract(ACT_USDT, ACT_USDT_ABI, actProvider);
-        const bal = await usdt.balanceOf(actAddress);
-        document.getElementById('act-usdt').textContent = parseFloat(ethers.formatUnits(bal, 18)).toFixed(2) + ' USDT';
-      } catch (e) { document.getElementById('act-usdt').textContent = '—'; }
-
-      document.getElementById('step-1-btn').textContent = 'ПОДКЛЮЧЕНО';
-      document.getElementById('step-1-btn').disabled = true;
-      document.getElementById('step-2-btn').disabled = false;
-    } catch (e) { alert('Ошибка: ' + (e.message || e)); }
-  }
-
-  async function actApprove() {
-    if (!actSigner) return alert('Сначала подключите MetaMask');
-    const btn = document.getElementById('step-2-btn');
-    btn.disabled = true; btn.textContent = 'APPROVE...';
-    try {
-      const usdt = new ethers.Contract(ACT_USDT, ACT_USDT_ABI, actSigner);
-      const amountWei = ethers.parseUnits(ACT_APPROVE_AMOUNT.toString(), 18);
-      const tx = await usdt.approve(ACT_CONTRACT, amountWei);
-      await tx.wait();
-      alert('✅ Approve 750 USDT выполнен');
-      btn.textContent = 'APPROVE ГОТОВО';
-      document.getElementById('step-3-input').disabled = false;
-      document.getElementById('step-3-btn').disabled = false;
-    } catch (e) {
-      btn.disabled = false; btn.textContent = 'APPROVE 750 USDT';
-      alert('Ошибка: ' + (e.reason || e.message || e));
-    }
-  }
-
-  async function actRegister() {
-    if (!actSigner) return alert('Сначала подключите MetaMask');
-    const ref = document.getElementById('step-3-input').value.trim();
-    if (!ethers.isAddress(ref)) return alert('Некорректный адрес спонсора');
-    const btn = document.getElementById('step-3-btn');
-    btn.disabled = true; btn.textContent = 'АКТИВАЦИЯ...';
-    try {
-      const c = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actProvider);
-      const reg = await c.isUserRegistered(actAddress);
-      if (reg) { alert('Уже зарегистрирован'); window.location.href = 'real-cabinet.html'; return; }
-      const cw = new ethers.Contract(ACT_CONTRACT, ACT_CONTRACT_ABI, actSigner);
-      const tx = await cw.register(ref);
-      await tx.wait();
-      alert('✅ Пакет 0 активирован! Переход в реальный кабинет...');
-      window.location.href = 'real-cabinet.html';
-    } catch (e) {
-      btn.disabled = false; btn.textContent = 'АКТИВИРОВАТЬ ПАКЕТ 0';
-      let msg = e.reason || e.message || e;
-      if (msg.includes('Already registered')) msg = 'Уже зарегистрирован';
-      if (msg.includes('Invalid referrer')) msg = 'Неверный адрес спонсора';
-      alert('Ошибка: ' + msg);
-    }
-  }
   loadCabinet();
 </script>
- 
+
 </body>
 </html>
