@@ -1360,11 +1360,6 @@
     const formData = new FormData();
     formData.append('file', file);
 
-    const token = localStorage.getItem('virusmlm_token');
-    if (!token) {
-      return alert('Нужна авторизация в виртуальном кабинете');
-    }
-
     const sendBtn = document.querySelector('#vip-modal-body .btn-blue');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = currentLang === 'ru' ? 'Загрузка файла...' : 'Uploading file...'; }
     const statusEl = document.createElement('div');
