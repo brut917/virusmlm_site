@@ -1354,9 +1354,8 @@
     try {
       const uploadRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
         method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + token },
         body: formData
-      });
+      });     
       const uploadData = await uploadRes.json();
 
       if (!uploadData.success) {
@@ -1372,8 +1371,7 @@
       const verifyRes = await fetch('https://api.virusmlm.com/api/v1/real/verify-sybil', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ walletAddress: userAddress, proofUrl: uploadData.data.url })
       });
