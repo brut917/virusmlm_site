@@ -1197,17 +1197,9 @@
     const starLevel = parseInt(select.value);
     container.innerHTML = `<p class="vip-status">${t('task_loading')}</p>`;
 
-    const token = localStorage.getItem('virusmlm_token');
-    if (!token) {
-      container.innerHTML = `<p class="vip-status" style="color:red;">Нужна авторизация</p>`;
-      return;
-    }
-
     try {
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel, {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      const data = await res.json();
+    const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/tasks?starLevel=' + starLevel);
+    const data = await res.json();
 
       if (!data.success || data.data.length === 0) {
         container.innerHTML = `<p class="vip-status">${t('task_no_tasks')}</p>`;
@@ -1254,12 +1246,6 @@
     const sendBtn = document.querySelector('#tasks-container .btn-orange');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = t('task_loading'); }
 
-    const token = localStorage.getItem('virusmlm_token');
-    if (!token) {
-      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = t('task_send'); }
-      return alert('Нужна авторизация');
-    }
-
     const taskItems = document.querySelectorAll('.task-item');
     const proofs = [];
     let hasEmpty = false;
@@ -1282,9 +1268,8 @@
 
         const formData = new FormData();
         formData.append('file', fileInput.files[0]);
-        const upRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-proof', {
+        const upRes = await fetch('https://api.virusmlm.com/api/v1/real/upload-sybil', {
           method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + token },
           body: formData
         });
         const upData = await upRes.json();
@@ -1319,13 +1304,12 @@
     }
 
     try {
-      const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
+     const res = await fetch('https://api.virusmlm.com/api/v1/real/vip/request', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
+        body: JSON.stringify({ 
           walletAddress: userAddress,
           starLevel,
           proofUrl: JSON.stringify(proofs)
