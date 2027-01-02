@@ -635,6 +635,13 @@
       const contract = new ethers.Contract(DONATE_CONTRACT, DONATE_CONTRACT_ABI, donateSigner);
       const donateTx = await contract.donateToPool(amountWei.toString());
       await donateTx.wait();
+      try {
+        await fetch('https://api.virusmlm.com/api/v1/real/donate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ walletAddress: donateAddress, amount, txHash: donateTx.hash })
+        });
+      } catch (e) { /* запись в отчёт не должна ломать донат */ }
       sucEl.textContent = 'Спасибо! Донат отправлен в пул: ' + amount + ' USDT';
       sucEl.style.display = 'block';
     } catch (e) {
